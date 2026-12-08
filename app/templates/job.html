@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('job_title', id=job.id) }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% if job.state != "done" and job.state != "error" %}
+  <meta http-equiv="refresh" content="2">
+  {% endif %}
+</head>
+<body>
+  <header class="top">
+    <div class="topbar">
+      <p class="brand"><a href="/">{{ t('brand') }}</a></p>
+      <nav class="langs">
+        <a href="/lang/de?next={{ request.url.path }}" class="{% if lang == 'de' %}on{% endif %}">DE</a>
+        <a href="/lang/ru?next={{ request.url.path }}" class="{% if lang == 'ru' %}on{% endif %}">RU</a>
+        <a href="/lang/en?next={{ request.url.path }}" class="{% if lang == 'en' %}on{% endif %}">EN</a>
+      </nav>
+    </div>
+    <h1>{{ t('job_title', id=job.id) }}</h1>
+    <p class="lead">{{ tr(job.message) }}</p>
+  </header>
+
+  <main>
+    {% if job.state != "done" and job.state != "error" %}
+    <section class="card">
+      <div class="bar"><span style="width: {{ job.progress }}%"></span></div>
+      <p>{{ job.progress }}%</p>
+    </section>
+    {% endif %}
+
+    {% if job.error %}
+    <section class="card error">
+      <h2>{{ t('error') }}</h2>
+      <p>{{ tr(job.error) }}</p>
+    </section>
+    {% endif %}
+
+    {% if report %}
+    <section class="card">
+      <h2>{{ t('video_out') }}</h2>
+      {% if video %}
+      <video controls src="/media/{{ job.id }}/{{ video }}"></video>
+      {% endif %}
+      <ul class="legend">
+        <li><i class="swatch mark-a"></i>{{ t('mark_a') }}</li>
+        <li><i class="swatch mark-b"></i>{{ t('mark_b') }}</li>
+        <li><i class="swatch mark-gk"></i>{{ t('mark_gk') }}</li>
+        <li><i class="swatch mark-ref"></i>{{ t('mark_ref') }}</li>
+        <li><i class="swatch mark-ball"></i>{{ t('mark_ball') }}</li>
+      </ul>
+      <p class="meta">{{ t('meta', name=tr(report.detector), frames=report.video.frames_processed, seconds=report.video.duration_s, unit=tr(report.calibration.unit)) }}</p>
+      <p><a href="/media/{{ job.id }}/report.json">{{ t('json') }}</a></p>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('players') }}</h2>
+      {% if report.players %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('th_id') }}</th>
+              <th>{{ t('th_team') }}</th>
+              <th>{{ t('th_role') }}</th>
+              <th>{{ t('th_time') }}</th>
+              <th>{{ t('th_km') }}</th>
+              <th>{{ t('th_touch') }}</th>
+              <th>{{ t('th_dist') }}</th>
+              <th>{{ t('th_speed') }}</th>
+              <th>{{ t('th_max') }}</th>
+              <th>{{ t('th_zone') }}</th>
+              <th>{{ t('th_poss') }}</th>
+              <th>{{ t('th_pass') }}</th>
+              <th>{{ t('th_act') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in report.players %}
+            <tr>
+              <td>#{{ row.track_id }}</td>
+              <td>
+                {% if row.color %}<i class="swatch" style="background: {{ row.color }}"></i>{% endif %}
+                {{ tr(row.team) }}
+              </td>
+              <td>{{ tr(row.role) }}</td>
+              <td>{{ row.time_s }}</td>
+              <td>{% if row.distance_km is defined %}{{ row.distance_km }}{% else %}{{ t('no_scale') }}{% endif %}</td>
+              <td>{{ row.touches }}</td>
+              <td>
+                {% if row.distance_m is defined %}{{ row.distance_m }} {{ t('unit_m') }}{% else %}{{ row.distance_px }} px{% endif %}
+              </td>
+              <td>
+                {% if row.avg_speed_kmh is defined %}{{ row.avg_speed_kmh }} {{ t('unit_kmh') }}{% else %}{{ row.avg_speed_px_s }} {{ t('unit_pxs') }}{% endif %}
+              </td>
+              <td>
+                {% if row.max_speed_kmh is defined %}{{ row.max_speed_kmh }} {{ t('unit_kmh') }}{% else %}{{ row.max_speed_px_s }} {{ t('unit_pxs') }}{% endif %}
+              </td>
+              <td>{{ tr(row.main_zone) }}</td>
+              <td>{{ row.possession_s }}</td>
+              <td>{{ row.passes_made }} / {{ row.passes_received }}</td>
+              <td>{{ row.activity }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">{{ t('table_note') }}</p>
+      {% else %}
+      <p>{{ t('no_players') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ t('others') }}</h2>
+      {% if report.others %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('th_id') }}</th>
+              <th>{{ t('th_role') }}</th>
+              <th>{{ t('th_time') }}</th>
+              <th>{{ t('th_dist') }}</th>
+              <th>{{ t('th_zone') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in report.others %}
+            <tr>
+              <td>#{{ row.track_id }}</td>
+              <td>{{ tr(row.role) }}</td>
+              <td>{{ row.time_s }}</td>
+              <td>{% if row.distance_m is defined %}{{ row.distance_m }} {{ t('unit_m') }}{% else %}{{ row.distance_px }} px{% endif %}</td>
+              <td>{{ tr(row.main_zone) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p>{{ t('no_others') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ t('passes') }}</h2>
+      {% if report.passes %}
+      <ul>
+        {% for item in report.passes %}
+        <li>{{ t('pass_line', t=item.t, a=item['from'], b=item.to) }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>{{ t('no_passes') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ t('limits') }}</h2>
+      <ul>
+        {% for item in report.limitations %}
+        <li>{{ tr(item) }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

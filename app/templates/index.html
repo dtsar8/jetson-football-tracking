@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('title') }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="topbar">
+      <p class="brand">{{ t('brand') }}</p>
+      <nav class="langs">
+        <a href="/lang/de?next={{ request.url.path }}" class="{% if lang == 'de' %}on{% endif %}">DE</a>
+        <a href="/lang/ru?next={{ request.url.path }}" class="{% if lang == 'ru' %}on{% endif %}">RU</a>
+        <a href="/lang/en?next={{ request.url.path }}" class="{% if lang == 'en' %}on{% endif %}">EN</a>
+      </nav>
+    </div>
+    <h1>{{ t('h1') }}</h1>
+    <p class="lead">{{ t('lead') }}</p>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>{{ t('video_h') }}</h2>
+      <form action="/jobs" method="post" enctype="multipart/form-data">
+        <label>{{ t('file') }}
+          <input type="file" name="video" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo,.mkv" required>
+        </label>
+        <div class="row">
+          <label>{{ t('conf') }}
+            <input type="number" name="confidence" min="0.05" max="0.9" step="0.05" value="0.25">
+          </label>
+          <label>{{ t('imgsz') }}
+            <select name="imgsz">
+              <option value="640" selected>640</option>
+              <option value="320">{{ t('imgsz_320') }}</option>
+              <option value="960">960</option>
+              <option value="1280">{{ t('imgsz_1280') }}</option>
+            </select>
+          </label>
+          <label>{{ t('stride') }}
+            <input type="number" name="stride" min="1" max="5" value="1">
+          </label>
+        </div>
+        <label>{{ t('width') }}
+          <input type="text" name="frame_width_m" placeholder="{{ t('width_ph') }}" inputmode="decimal">
+        </label>
+        <label class="check">
+          <input type="checkbox" name="crop_stands" value="1">
+          {{ t('crop') }}
+        </label>
+        <button type="submit">{{ t('submit') }}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('how') }}</h2>
+      <ol>
+        <li>{{ t('how_1') }}</li>
+        <li>{{ t('how_2') }}</li>
+        <li>{{ t('how_3') }}</li>
+        <li>{{ t('how_4') }}</li>
+        <li>{{ t('how_5') }}</li>
+        <li>{{ t('how_6') }}</li>
+      </ol>
+      <p>{{ t('model_note') }}</p>
+      <form action="/demo" method="post">
+        <button type="submit" class="ghost">{{ t('demo') }}</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

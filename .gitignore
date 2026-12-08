@@ -1,0 +1,41 @@
+.venv/
+.vendor/
+.pip-cache/
+.tmp/
+docker-disk.img
+docker-mnt/
+docker-daemon.json
+docker-containerd.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+models/*.pt
+models/*.onnx
+отчет/
+*.mp4
+*.avi
+
+# QA / E2E / Diagnose – nur lokal
+/scripts/**
+/qa-scripts/**
+/qa/**
+qa_*.php
+test_*.sh
+debug_*.php
+/fix_*.php
+/docs/QA-*
+/docs/qa-*
+
+# Benchmark-Artefakte
+models/*.engine
+bench/__pycache__/
+
+# lokale Notizen / Werkzeug-Konfiguration / Rohdaten
+.cursor/
+docs/PROJECT_LOG.md
+docs/notes-*.md
+raw/
+datasets/*
+!datasets/README.md
+runs/

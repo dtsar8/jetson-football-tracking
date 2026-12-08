@@ -1,0 +1,15 @@
+FROM pytorch:r36.4.tegra-aarch64-cu126-22.04
+
+RUN apt-get -o Acquire::Check-Date=false update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt .
+# Torch в базовом образе уже CUDA под Orin. pip не должен подменять его колёсами с PyPI.
+RUN python3 -c "import torch,numpy; open('/tmp/keep.txt','w').write('torch==%s\nnumpy==%s\n' % (torch.__version__, numpy.__version__))" \
+    && pip3 install --no-cache-dir -c /tmp/keep.txt -r requirements.txt
+
+COPY app ./app
+EXPOSE 8876
+CMD ["python3", "-m", "uvicorn", "app.server:app", "--host", "0.0.0.0", "--port", "8876"]

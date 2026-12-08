@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.12
+jinja2>=3.1
+numpy>=2
+opencv-python-headless>=4.10
+supervision>=0.26
+trackers>=2.6
+ultralytics>=8.3
+onnx>=1.17
+onnxslim>=0.1.82
+onnxruntime>=1.20

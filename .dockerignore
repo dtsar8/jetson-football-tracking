@@ -1,0 +1,9 @@
+.vendor
+.pip-cache
+.tmp
+data
+docker-mnt
+docker-disk.img
+.git
+**/__pycache__
+*.pyc
