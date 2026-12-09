@@ -26,13 +26,18 @@ TensorRT kommt aus JetPack (Host) und wird per Volume eingebunden – pip-Wheels
 INT8 nur mit Kalibrierdatensatz: `bash bench/build_engines.sh models/football.pt datasets/football/data.yaml 640`.
 
 ## 3b. Genauigkeit PyTorch vs FP32/FP16/INT8 (mAP)
-COCO-Modell gegen COCO val2017 (Klassen passen; ~1 GB Download beim ersten Lauf, ca. 5000 Bilder):
-    docker compose -f compose.jetson.yaml exec fb bash bench/build_engines.sh models/yolo11n.pt coco.yaml 640   # + INT8
-    docker compose -f compose.jetson.yaml exec fb python3 -m bench.accuracy --data coco.yaml \
-      models/yolo11n.pt models/engines/yolo11n_fp32_640.engine models/engines/yolo11n_fp16_640.engine \
-      models/engines/yolo11n_int8_640.engine --classes person "sports ball" --out raw/accuracy_coco.json
-Gleiche Power-Mode wie bei den fps-Messungen, nichts anderes parallel. Achtung: INT8 kalibriert auf dem
-Split aus `data` – kalibriert er auf val, ist der INT8-Wert leicht geschönt; im Ergebnis vermerken.
+Nur COCO val2017 (~1 GB) statt komplettem coco.yaml (~20 GB train):
+    mkdir -p datasets/coco && cd datasets/coco
+    curl -fLO https://github.com/ultralytics/assets/releases/download/v0.0.0/coco2017labels.zip && python3 -m zipfile -e coco2017labels.zip ..
+    curl -fLO http://images.cocodataset.org/zips/val2017.zip && python3 -m zipfile -e val2017.zip images   # images/val2017 existiert schon leer!
+    # datasets/coco_val.yaml: path=/app/datasets/coco, train=val=val2017.txt, names aus Ultralytics coco.yaml
+INT8 kalibrieren auf coco128 (train2017-Bilder, keine Überschneidung mit val2017):
+    yolo export model=models/yolo11n.pt format=engine imgsz=640 device=0 workspace=2 int8=True data=coco128.yaml
+    mv models/yolo11n.engine models/engines/yolo11n_int8_640.engine
+Messen (gleicher Power-Mode wie fps-Messungen, nichts parallel):
+    docker compose -f compose.jetson.yaml exec fb python3 -m bench.accuracy --data datasets/coco_val.yaml \
+      models/yolo11n.pt models/engines/yolo11n_{fp32,fp16,int8}_640.engine \
+      --classes person "sports ball" --out raw/accuracy_coco.json
 Nach dem Fine-Tuning dasselbe mit `models/football.pt` und `datasets/football/data.yaml`.
 
 ## 4. Fine-Tuning (geplant)

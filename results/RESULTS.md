@@ -46,6 +46,23 @@ VDD_IN ≈ 7.3 W average, SoC ≈ 50 °C, no throttling. GPU (GR3D) idle in most
 3. Half of "detection" is CPU Python (pre/post). Next levers: MAXN mode, GPU pre/post-processing, DeepStream.
 4. Ball recall with COCO weights is low (≈ 27 % of frames, small ball in aerial shots) → fine-tuning on football data is the next step.
 
+## Accuracy: PyTorch vs TensorRT (COCO val2017)
+yolo11n COCO weights, COCO val2017 (5000 images), imgsz 640, batch 1, conf 0.001, iou 0.7, 15 W, `bench/accuracy.py` (Ultralytics 8.4.201, TensorRT 10.3). Raw: `raw/accuracy_coco.json`.
+
+| Model | mAP50 | mAP50-95 | Δ mAP50-95 (pp) | person Δ (pp) | sports ball Δ (pp) | inference ms |
+|---|---:|---:|---:|---:|---:|---:|
+| PyTorch | 0.5461 | 0.3888 | ref | ref (0.518) | ref (0.366) | 28.6 |
+| TRT FP32 | 0.5450 | 0.3878 | −0.09 | +0.05 | −1.35 | 19.9 |
+| TRT FP16 | 0.5450 | 0.3880 | −0.08 | +0.05 | −1.36 | 11.0 |
+| TRT INT8 | 0.5338 | 0.3768 | −1.20 | −1.14 | −2.66 | 8.8 |
+
+INT8: calibrated on coco128 (train2017 images, no overlap with val2017), build 709 s, engine 5.3 MB.
+
+Reading:
+- FP16 = FP32 within 0.02 pp → **FP16 costs no measurable accuracy** vs the FP32 engine.
+- Ball −1.35 pp already appears at FP32, so it is not a precision effect. Likely cause (not verified): the .pt run uses rectangular letterbox, the static engine always 640×640.
+- INT8: −1.2 pp overall, −2.7 pp on the ball (the class that is already weakest), for −20 % inference time (11.0 → 8.8 ms). Inference is no longer the bottleneck in the e2e pipeline (CPU pre/post ≈ 10.7 ms) → **FP16 stays the default**.
+
 ## Not yet measured (open)
-- Accuracy (mAP) PyTorch vs FP32 vs FP16 – FP16 is **not** claimed lossless until `yolo val` on a labelled set.
-- INT8 (needs calibration set), MAXN power mode, fps per watt per configuration.
+- mAP on football data (player/ball/referee/goalkeeper) – needs the fine-tuned model.
+- INT8 end-to-end fps, MAXN power mode, fps per watt per configuration.

@@ -40,7 +40,7 @@ Notes for Jetson:
 
 ## Roadmap
 - [ ] Fine-tune on a football dataset (player / ball / referee / goalkeeper) – ball recall
-- [ ] mAP: PyTorch vs FP32 vs FP16 vs INT8 – Werkzeug `bench/accuracy.py` fertig, Messung auf dem Gerät offen
+- [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) – football set after fine-tuning
 - [ ] MAXN vs 15 W, fps per watt
 - [ ] GPU pre/post-processing, DeepStream comparison
 
