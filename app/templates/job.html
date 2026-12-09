@@ -70,10 +70,12 @@
               <th>{{ t('th_touch') }}</th>
               <th>{{ t('th_dist') }}</th>
               <th>{{ t('th_speed') }}</th>
+              <th>{{ t('th_min') }}</th>
               <th>{{ t('th_max') }}</th>
               <th>{{ t('th_zone') }}</th>
               <th>{{ t('th_poss') }}</th>
               <th>{{ t('th_pass') }}</th>
+              <th>{{ t('th_shots') }}</th>
               <th>{{ t('th_act') }}</th>
             </tr>
           </thead>
@@ -96,11 +98,15 @@
                 {% if row.avg_speed_kmh is defined %}{{ row.avg_speed_kmh }} {{ t('unit_kmh') }}{% else %}{{ row.avg_speed_px_s }} {{ t('unit_pxs') }}{% endif %}
               </td>
               <td>
+                {% if row.min_speed_kmh is defined %}{{ row.min_speed_kmh }} {{ t('unit_kmh') }}{% else %}{{ row.min_speed_px_s }} {{ t('unit_pxs') }}{% endif %}
+              </td>
+              <td>
                 {% if row.max_speed_kmh is defined %}{{ row.max_speed_kmh }} {{ t('unit_kmh') }}{% else %}{{ row.max_speed_px_s }} {{ t('unit_pxs') }}{% endif %}
               </td>
               <td>{{ tr(row.main_zone) }}</td>
               <td>{{ row.possession_s }}</td>
               <td>{{ row.passes_made }} / {{ row.passes_received }}</td>
+              <td>{{ row.shots }}</td>
               <td>{{ row.activity }}</td>
             </tr>
             {% endfor %}

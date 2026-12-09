@@ -6,7 +6,12 @@ from app.config import (
     DISTANCE_GAP_S,
     MIN_TOUCH_PX,
     POSSESSION_CONFIRM_FRAMES,
+    GOAL_ZONE_X,
+    GOAL_ZONE_Y,
     POSSESSION_RESET_S,
+    SHOT_MIN_SPEED_W,
+    SHOT_WINDOW_S,
+    SPEED_WINDOW_S,
     TOUCH_HEIGHT_FRACTION,
 )
 from app.possession import PossessionTracker
@@ -33,6 +38,15 @@ def point_rect_distance(px: float, py: float, xyxy) -> float:
     cx = min(max(px, x1), x2)
     cy = min(max(py, y1), y2)
     return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
+
+
+def in_goal_zone(x: float, y: float, width: float, height: float | None) -> bool:
+    if width <= 0:
+        return False
+    near_edge = x <= GOAL_ZONE_X * width or x >= (1 - GOAL_ZONE_X) * width
+    if height is None or height <= 0:
+        return near_edge
+    return near_edge and GOAL_ZONE_Y[0] * height <= y <= GOAL_ZONE_Y[1] * height
 
 
 def touch_radius(xyxy) -> float:
@@ -62,6 +76,10 @@ class TrackState:
     last_foot_t: float | None = None
     distance_px: float = 0.0
     max_speed_px_s: float = 0.0
+    min_speed_px_s: float | None = None
+    win_t: float | None = None
+    win_px: float = 0.0
+    shots: int = 0
     zone_counts: dict = field(
         default_factory=lambda: {"левая треть": 0, "центр": 0, "правая треть": 0}
     )
@@ -97,8 +115,13 @@ class MatchAccumulator:
             confirm_frames=POSSESSION_CONFIRM_FRAMES,
             reset_gap_s=POSSESSION_RESET_S,
         )
+        self.shots: list[dict] = []
+        self._release: tuple[int, float] | None = None   # (кто отпустил мяч, когда)
+        self._ball_prev: tuple[float, float, float] | None = None
+        self._ball_peak = 0.0
+        self._shot_done = False
 
-    def update(self, items: list[Det], t: float, width: float) -> None:
+    def update(self, items: list[Det], t: float, width: float, height: float | None = None) -> None:
         players: list[Det] = []
         ball: Det | None = None
         for det in items:
@@ -129,7 +152,34 @@ class MatchAccumulator:
                 nearest = ranked[0][1]
         if ball is not None:
             self.possession.step(t, nearest, self.states)
+            self._shot_step(ball, nearest, t, width, height)
         self.teams.assign(self.states)
+
+    def _shot_step(self, ball: Det, nearest: int | None, t: float, width: float, height: float | None) -> None:
+        bx = (float(ball.xyxy[0]) + float(ball.xyxy[2])) / 2.0
+        by = (float(ball.xyxy[1]) + float(ball.xyxy[3])) / 2.0
+        if self._ball_prev is not None and 0 < t - self._ball_prev[2] <= SHOT_WINDOW_S:
+            px, py, pt = self._ball_prev
+            self._ball_peak = max(self._ball_peak, ((bx - px) ** 2 + (by - py) ** 2) ** 0.5 / (t - pt))
+        self._ball_prev = (bx, by, t)
+        holder = self.possession.holder
+        if nearest is not None:
+            # мяч у игрока: новый отсчёт удара начнётся, когда он мяч отпустит
+            self._release = None
+            self._ball_peak = 0.0
+            self._shot_done = False
+            return
+        if self._release is None:
+            if holder is None:
+                return
+            self._release = (holder, t)
+        shooter, t0 = self._release
+        if self._shot_done or t - t0 > SHOT_WINDOW_S:
+            return
+        if in_goal_zone(bx, by, width, height) and self._ball_peak >= SHOT_MIN_SPEED_W * width:
+            self.states[shooter].shots += 1
+            self.shots.append({"by": shooter, "t": round(t, 3)})
+            self._shot_done = True
 
     def _move(self, state: TrackState, det: Det, t: float, width: float) -> None:
         fx, fy = foot_point(det.xyxy)
@@ -143,9 +193,27 @@ class MatchAccumulator:
             if 0 < dt <= DISTANCE_GAP_S:
                 dist = ((fx - state.last_foot[0]) ** 2 + (fy - state.last_foot[1]) ** 2) ** 0.5
                 state.distance_px += dist
-                state.max_speed_px_s = max(state.max_speed_px_s, dist / dt)
+                self._speed_window(state, dist, t)
+            else:
+                state.win_t, state.win_px = t, 0.0
+        else:
+            state.win_t, state.win_px = t, 0.0
         state.last_foot = (fx, fy)
         state.last_foot_t = t
+
+
+    @staticmethod
+    def _speed_window(state: TrackState, dist: float, t: float) -> None:
+        if state.win_t is None:
+            state.win_t, state.win_px = t, 0.0
+            return
+        state.win_px += dist
+        span = t - state.win_t
+        if span >= SPEED_WINDOW_S:
+            speed = state.win_px / span
+            state.max_speed_px_s = max(state.max_speed_px_s, speed)
+            state.min_speed_px_s = speed if state.min_speed_px_s is None else min(state.min_speed_px_s, speed)
+            state.win_t, state.win_px = t, 0.0
 
 
 def _bgr_hex(color) -> str | None:
@@ -187,6 +255,8 @@ def _row(state: TrackState, frame_dt: float, meters_per_pixel: float | None) -> 
         "distance_px": round(state.distance_px, 1),
         "avg_speed_px_s": round(avg_px, 1),
         "max_speed_px_s": round(state.max_speed_px_s, 1),
+        "min_speed_px_s": round(state.min_speed_px_s or 0.0, 1),
+        "shots": state.shots,
         "zones": dict(state.zone_counts),
         "main_zone": max(state.zone_counts, key=state.zone_counts.get),
         "possession_s": round(state.possession_frames * frame_dt, 2),
@@ -201,6 +271,7 @@ def _row(state: TrackState, frame_dt: float, meters_per_pixel: float | None) -> 
         row["distance_km"] = round(distance_m / 1000.0, 3)
         row["avg_speed_kmh"] = round(avg_px * meters_per_pixel * 3.6, 2)
         row["max_speed_kmh"] = round(state.max_speed_px_s * meters_per_pixel * 3.6, 2)
+        row["min_speed_kmh"] = round((state.min_speed_px_s or 0.0) * meters_per_pixel * 3.6, 2)
     return row
 
 
@@ -231,5 +302,6 @@ def build_report(
         "players": [_row(s, frame_dt, meters_per_pixel) for s in players],
         "others": [_row(s, frame_dt, meters_per_pixel) for s in others],
         "passes": list(acc.possession.passes),
+        "shots": list(acc.shots),
         "limitations": limitations,
     }

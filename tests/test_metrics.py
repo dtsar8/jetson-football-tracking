@@ -85,5 +85,40 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(states[3].team, "не определена")
 
 
+class ShotsAndSpeedTest(unittest.TestCase):
+    W, H = 1000.0, 400.0
+
+    def run_frames(self, ball_xs, player_x=500, dt=0.04):
+        acc = MatchAccumulator()
+        for i, bx in enumerate(ball_xs):
+            items = [Det(1, (player_x, 170, player_x + 20, 230), "игрок", "полевой")]
+            if bx is not None:
+                items.append(Det(99, (bx, 196, bx + 8, 204), "мяч", "мяч"))
+            acc.update(items, i * dt, self.W, self.H)
+        return acc
+
+    def test_fast_ball_into_goal_zone_is_shot(self):
+        # 3 кадра у игрока, потом 0.4 с полёт вправо до края (≈1100 px/s > 0.25 W/s)
+        xs = [505, 505, 505] + [520 + 45 * k for k in range(1, 11)]
+        acc = self.run_frames(xs)
+        self.assertEqual(acc.states[1].shots, 1)
+        self.assertEqual(len(acc.shots), 1)
+
+    def test_ball_stopping_midfield_is_not_shot(self):
+        xs = [505, 505, 505] + [520 + 30 * k for k in range(1, 8)] + [730] * 10
+        self.assertEqual(self.run_frames(xs).states[1].shots, 0)
+
+    def test_min_max_speed_over_1s_windows(self):
+        acc = MatchAccumulator()
+        x = 0.0
+        for i in range(76):   # 3 с по 25 к/с: 1 с стоит, 1 с 100 px/s, 1 с 300 px/s
+            t = i * 0.04
+            x += 0 if t <= 1.0 else (4 if t <= 2.0 else 12)
+            acc.update([Det(1, (x, 0, x + 20, 40), "игрок", "полевой")], t, self.W, self.H)
+        st = acc.states[1]
+        self.assertLess(st.min_speed_px_s, 10)
+        self.assertAlmostEqual(st.max_speed_px_s, 300, delta=15)
+
+
 if __name__ == "__main__":
     unittest.main()

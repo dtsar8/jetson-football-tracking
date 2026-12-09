@@ -233,7 +233,7 @@ def process_video(
                 tracked = tracker.update(detections)
                 items = _items_from_tracked(tracked, frame)
                 t = frame_idx / fps
-                acc.update(items, t, width)
+                acc.update(items, t, width, height)
                 for det in items:
                     fx = int(round((float(det.xyxy[0]) + float(det.xyxy[2])) / 2))
                     fy = int(round(float(det.xyxy[3])))
