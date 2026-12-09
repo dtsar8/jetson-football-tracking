@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reihenfolge: USB (adb reverse), Jetson-Hotspot, LAN -->
+    <string-array name="hosts">
+        <item>http://localhost:8888/</item>
+        <item>http://192.168.50.1:8888/</item>
+        <item>http://fb.local:8888/</item>
+    </string-array>
+</resources>
