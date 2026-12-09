@@ -25,6 +25,16 @@ Offline-Gerät: `models/yolo11n.pt` vorher ablegen (sha256 prüfen), dann ist ke
 TensorRT kommt aus JetPack (Host) und wird per Volume eingebunden – pip-Wheels für aarch64/Jetson existieren nicht.
 INT8 nur mit Kalibrierdatensatz: `bash bench/build_engines.sh models/football.pt datasets/football/data.yaml 640`.
 
+## 3b. Genauigkeit PyTorch vs FP32/FP16/INT8 (mAP)
+COCO-Modell gegen COCO val2017 (Klassen passen; ~1 GB Download beim ersten Lauf, ca. 5000 Bilder):
+    docker compose -f compose.jetson.yaml exec fb bash bench/build_engines.sh models/yolo11n.pt coco.yaml 640   # + INT8
+    docker compose -f compose.jetson.yaml exec fb python3 -m bench.accuracy --data coco.yaml \
+      models/yolo11n.pt models/engines/yolo11n_fp32_640.engine models/engines/yolo11n_fp16_640.engine \
+      models/engines/yolo11n_int8_640.engine --classes person "sports ball" --out raw/accuracy_coco.json
+Gleiche Power-Mode wie bei den fps-Messungen, nichts anderes parallel. Achtung: INT8 kalibriert auf dem
+Split aus `data` – kalibriert er auf val, ist der INT8-Wert leicht geschönt; im Ergebnis vermerken.
+Nach dem Fine-Tuning dasselbe mit `models/football.pt` und `datasets/football/data.yaml`.
+
 ## 4. Fine-Tuning (geplant)
     python3 bench/train.py --data datasets/football/data.yaml --model models/yolo11n.pt --epochs 60 --name fb_n
     cp runs/train/fb_n/weights/best.pt models/football.pt
