@@ -39,3 +39,4 @@ raw/
 datasets/*
 !datasets/README.md
 runs/
+.env

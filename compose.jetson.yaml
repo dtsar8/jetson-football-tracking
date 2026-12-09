@@ -8,8 +8,10 @@ services:
     environment:
       NVIDIA_VISIBLE_DEVICES: all
       YOLO_AUTOINSTALL: "false"   # keine stillen pip-Installationen zur Laufzeit (Reproduzierbarkeit)
+      FB_PASSWORD: ${FB_PASSWORD:?FB_PASSWORD in .env setzen – UI ist im LAN/WLAN erreichbar}
+      FB_DEMO_JOB: ${FB_DEMO_JOB:-}   # Job-ID einer fertigen Auswertung eines echten Clips für den Demo-Knopf
     ports:
-      - "127.0.0.1:8888:8876"
+      - "8888:8876"   # LAN, Jetson-WLAN-Hotspot und USB (adb reverse); Schutz: FB_PASSWORD
     volumes:
       - ./app:/app/app
       - ./data:/app/data

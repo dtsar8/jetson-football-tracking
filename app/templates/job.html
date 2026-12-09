@@ -42,7 +42,7 @@
     <section class="card">
       <h2>{{ t('video_out') }}</h2>
       {% if video %}
-      <video controls src="/media/{{ job.id }}/{{ video }}"></video>
+      <video controls src="{{ media_url('/media/' ~ job.id ~ '/' ~ video) }}"></video>
       {% endif %}
       <ul class="legend">
         <li><i class="swatch mark-a"></i>{{ t('mark_a') }}</li>

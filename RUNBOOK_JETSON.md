@@ -55,3 +55,12 @@ Android-Tablet per USB am Jetson, USB-Debugging an. adb läuft in einem eigenen 
       bash -c "apt-get update -qq && apt-get install -y -qq adb; adb start-server; while true; do adb wait-for-device; adb reverse tcp:8888 tcp:8888; sleep 10; done"
 Beim ersten Start auf dem Tablet „USB-Debugging zulassen → immer“ bestätigen (Schlüssel liegt im Volume `adbkeys`).
 Auf dem Tablet: Browser → http://localhost:8888. `style.css` hat Fallbacks für alte Browser (Android 6: ohne CSS-Variablen/grid/flex-gap).
+
+## Zugang per WLAN und LAN
+`~/FB/.env` auf dem Jetson (nicht im Git, chmod 600): `FB_PASSWORD` (UI, Benutzer `fb`), `AP_PASSWORD` (WLAN), `FB_DEMO_JOB`.
+- LAN: http://<jetson>:8888, Basic Auth. Video-Links tragen ein signiertes `?t=` (Mediaplayer alter Browser schickt keine Basic Auth).
+- Eigener Hotspot "FB-Jetson" (WPA2, 2,4 GHz Kanal 6, 192.168.50.1/24, kein Routing ins LAN). Ohne sudo per Container:
+      docker run -d --name fb-ap --restart unless-stopped --privileged --net=host --env-file .env \
+        -v $PWD/ap:/ap pytorch:r36.4.tegra-aarch64-cu126-22.04 /ap/start.sh
+  Tablet: WLAN "FB-Jetson" → Browser http://192.168.50.1:8888. Abschalten: `docker rm -f fb-ap`.
+- Demo-Knopf: zeigt die fertige Auswertung `FB_DEMO_JOB` (echter Clip), sonst das synthetische Beispiel.

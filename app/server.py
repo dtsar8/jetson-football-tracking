@@ -1,7 +1,12 @@
+import base64
+import hashlib
+import hmac
+import os
+import secrets
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -15,6 +20,46 @@ templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 app = FastAPI(title="FB")
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Zugang im LAN/WLAN: HTTP Basic Auth, wenn FB_PASSWORD gesetzt ist (Benutzer FB_USER, Standard "fb").
+# Basic Auth statt Login-Seite, weil sie auch alte Tablet-Browser können.
+AUTH_USER = os.environ.get("FB_USER", "fb")
+AUTH_PASSWORD = os.environ.get("FB_PASSWORD", "")
+
+
+def credentials_ok(header: str | None, user: str, password: str) -> bool:
+    if not password:
+        return True
+    if not header or not header.startswith("Basic "):
+        return False
+    try:
+        got_user, _, got_pw = base64.b64decode(header[6:]).decode().partition(":")
+    except ValueError:
+        return False
+    return secrets.compare_digest(got_user, user) & secrets.compare_digest(got_pw, password)
+
+
+def media_token(path: str, password: str = "") -> str:
+    """Signatur für /media-Links: der Mediaplayer alter Android-Browser schickt keine Basic-Auth mit."""
+    key = (password or AUTH_PASSWORD).encode()
+    return hmac.new(key, path.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def media_token_ok(path: str, token: str | None, password: str) -> bool:
+    return bool(password and token and path.startswith("/media/")
+                and hmac.compare_digest(token, media_token(path, password)))
+
+
+templates.env.globals["media_url"] = lambda path: f"{path}?t={media_token(path)}" if AUTH_PASSWORD else path
+
+
+@app.middleware("http")
+async def basic_auth(request: Request, call_next):
+    if media_token_ok(request.url.path, request.query_params.get("t"), AUTH_PASSWORD):
+        return await call_next(request)
+    if not credentials_ok(request.headers.get("authorization"), AUTH_USER, AUTH_PASSWORD):
+        return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="FB"'})
+    return await call_next(request)
 
 
 def _lang(request: Request) -> str:
@@ -130,8 +175,15 @@ async def create_upload(
     return RedirectResponse(url=f"/jobs/{job_id}", status_code=303)
 
 
+# Fertige Auswertung eines echten Clips als Demo (FB_DEMO_JOB=<job_id>), sonst synthetisches Beispiel.
+DEMO_JOB = os.environ.get("FB_DEMO_JOB", "")
+
+
 @app.post("/demo")
 def create_demo():
+    job = get_job(DEMO_JOB) if DEMO_JOB else None
+    if job is not None and job.get("state") == "done":
+        return RedirectResponse(url=f"/jobs/{DEMO_JOB}", status_code=303)
     return RedirectResponse(url=f"/jobs/{submit_demo()}", status_code=303)
 
 
