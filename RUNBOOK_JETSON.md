@@ -46,3 +46,12 @@ Nach dem Fine-Tuning dasselbe mit `models/football.pt` und `datasets/football/da
 
 ## Leistung/Temperatur mitschreiben
     tegrastats --interval 500 --logfile raw/tegra.log &   # … Messung …   kill %1
+
+## Tablet als Bildschirm (USB, ohne Netzfreigabe)
+Android-Tablet per USB am Jetson, USB-Debugging an. adb läuft in einem eigenen Container (kein sudo/adb auf dem Host nötig),
+`adb reverse` leitet `localhost:8888` des Tablets auf die FB-UI des Jetson:
+    docker run -d --name fb-adb --restart unless-stopped --privileged --net=host \
+      -v /dev/bus/usb:/dev/bus/usb -v adbkeys:/root/.android pytorch:r36.4.tegra-aarch64-cu126-22.04 \
+      bash -c "apt-get update -qq && apt-get install -y -qq adb; adb start-server; while true; do adb wait-for-device; adb reverse tcp:8888 tcp:8888; sleep 10; done"
+Beim ersten Start auf dem Tablet „USB-Debugging zulassen → immer“ bestätigen (Schlüssel liegt im Volume `adbkeys`).
+Auf dem Tablet: Browser → http://localhost:8888. `style.css` hat Fallbacks für alte Browser (Android 6: ohne CSS-Variablen/grid/flex-gap).
