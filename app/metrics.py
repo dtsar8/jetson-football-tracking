@@ -108,7 +108,12 @@ def new_state(det: Det) -> TrackState:
 
 
 class MatchAccumulator:
-    def __init__(self) -> None:
+    def __init__(self, max_step_px_s: float | None = None) -> None:
+        # max_step_px_s: предел правдоподобной скорости в px/s (из MAX_PLAUSIBLE_KMH и масштаба)
+        self.max_step_px_s = max_step_px_s
+        self.rejected_steps = 0
+        self.accepted_steps = 0
+        self.cam_offset = (0.0, 0.0)
         self.states: dict[int, TrackState] = {}
         self.teams = TeamBook()
         self.possession = PossessionTracker(
@@ -121,7 +126,10 @@ class MatchAccumulator:
         self._ball_peak = 0.0
         self._shot_done = False
 
-    def update(self, items: list[Det], t: float, width: float, height: float | None = None) -> None:
+    def update(self, items: list[Det], t: float, width: float, height: float | None = None,
+               cam_offset: tuple[float, float] = (0.0, 0.0)) -> None:
+        # cam_offset – накопленный сдвиг изображения от движения камеры (app/camera.py)
+        self.cam_offset = cam_offset
         players: list[Det] = []
         ball: Det | None = None
         for det in items:
@@ -184,16 +192,25 @@ class MatchAccumulator:
     def _move(self, state: TrackState, det: Det, t: float, width: float) -> None:
         fx, fy = foot_point(det.xyxy)
         state.frames += 1
+        state.zone_counts[zone_of(fx, width)] += 1
+        # путь считаем в координатах поля: вычитаем движение камеры
+        fx -= self.cam_offset[0]
+        fy -= self.cam_offset[1]
         if state.first_t is None:
             state.first_t = t
         state.last_t = t
-        state.zone_counts[zone_of(fx, width)] += 1
         if state.last_foot is not None and state.last_foot_t is not None:
             dt = t - state.last_foot_t
             if 0 < dt <= DISTANCE_GAP_S:
                 dist = ((fx - state.last_foot[0]) ** 2 + (fy - state.last_foot[1]) ** 2) ** 0.5
-                state.distance_px += dist
-                self._speed_window(state, dist, t)
+                if self.max_step_px_s is not None and dist / dt > self.max_step_px_s:
+                    # перескок трека: отрезок выбрасываем, окно скорости начинаем заново
+                    self.rejected_steps += 1
+                    state.win_t, state.win_px = t, 0.0
+                else:
+                    self.accepted_steps += 1
+                    state.distance_px += dist
+                    self._speed_window(state, dist, t)
             else:
                 state.win_t, state.win_px = t, 0.0
         else:
@@ -303,5 +320,7 @@ def build_report(
         "others": [_row(s, frame_dt, meters_per_pixel) for s in others],
         "passes": list(acc.possession.passes),
         "shots": list(acc.shots),
+        "rejected_steps": acc.rejected_steps,
+        "accepted_steps": acc.accepted_steps,
         "limitations": limitations,
     }

@@ -7,9 +7,15 @@ import time
 import cv2
 import numpy as np
 
-from app.config import DISTANCE_GAP_S
+from app.camera import CameraMotion
+from app.config import DISTANCE_GAP_S, MAX_PLAUSIBLE_KMH
 from app.detect import crop_stands
 from app.metrics import Det, MatchAccumulator, build_report
+
+LIM_SPEED = ("Скорость считается по отрезкам в 1 с, движение камеры вычитается. Отрезки быстрее 40 км/ч "
+             "считаются перескоком трека и не входят ни в путь, ни в скорость.")
+LIM_SCALE = ("Больше 20% отрезков быстрее 40 км/ч: ширина кадра в метрах не подходит к этому видео "
+             "(крупный план, зум или смена ракурса). Километры и скорости здесь ненадёжны.")
 
 TRAIL = 24
 
@@ -213,7 +219,9 @@ def process_video(
         minimum_consecutive_frames=1,
         high_conf_det_threshold=0.25,
     )
-    acc = MatchAccumulator()
+    max_step = MAX_PLAUSIBLE_KMH / 3.6 / meters_per_pixel if meters_per_pixel else None
+    acc = MatchAccumulator(max_step_px_s=max_step)
+    camera = CameraMotion()
     trails: dict[int, deque] = {}
     frame_idx = 0
     processed = 0
@@ -233,7 +241,8 @@ def process_video(
                 tracked = tracker.update(detections)
                 items = _items_from_tracked(tracked, frame)
                 t = frame_idx / fps
-                acc.update(items, t, width, height)
+                cam = camera.update(frame, [d.xyxy for d in items])
+                acc.update(items, t, width, height, cam_offset=cam)
                 for det in items:
                     fx = int(round((float(det.xyxy[0]) + float(det.xyxy[2])) / 2))
                     fy = int(round(float(det.xyxy[3])))
@@ -276,6 +285,10 @@ def process_video(
             0,
             "Сейчас детектор COCO. Он путает болельщиков с игроками и почти не видит мяч. Своя модель: файл models/football.pt.",
         )
+    limitations.append(LIM_SPEED)
+    steps = acc.accepted_steps + acc.rejected_steps
+    if meters_per_pixel and steps and acc.rejected_steps / steps > 0.2:
+        limitations.insert(0, LIM_SCALE)
     try:
         if encoder != "pipe":
             transcode(raw_path, mp4_path)

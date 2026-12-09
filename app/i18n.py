@@ -96,6 +96,8 @@ UI = {
         "lim_pass": "Ein Pass ist ein stabiler Wechsel zum anderen Spieler. Ein einzelner Detektorfehler wird durch zwei Bilder ausgefiltert.",
         "lim_act": "Aktivität gilt nur innerhalb dieses Clips: 70% Weg, 30% Zeit am Ball. Das ist keine Spielnote.",
         "lim_gap": "Eine Lücke länger als {n} s zählt nicht zur Distanz.",
+        "lim_speed": "Tempo wird über 1-s-Abschnitte gemessen, die Kamerabewegung wird abgezogen. Abschnitte über 40 km/h gelten als Track-Sprung und zählen weder für Weg noch Tempo.",
+        "lim_scale": "Mehr als 20 % der Abschnitte über 40 km/h: Die Bildbreite in Metern passt nicht zu diesem Video (Nahaufnahme, Zoom oder Schnitt). Kilometer und Tempo sind hier unzuverlässig.",
         "lim_ffmpeg": "Umcodieren nach H.264 ist fehlgeschlagen, die Rohdatei bleibt.",
         "err_type": "Es wird eine Videodatei mp4, mov, avi, mkv oder webm gebraucht",
         "err_imgsz": "Detektorgröße: 320, 640, 960 oder 1280",
@@ -201,6 +203,8 @@ UI = {
         "lim_pass": "Передача - мяч устойчиво перешёл к другому игроку. Короткий промах детектора отсекается двумя кадрами.",
         "lim_act": "Активность - доля внутри этого клипа: 70% дистанция, 30% время у мяча. Это не рейтинг матча.",
         "lim_gap": "Разрыв дорожки длиннее {n} с в дистанцию не входит.",
+        "lim_speed": "Скорость считается по отрезкам в 1 с, движение камеры вычитается. Отрезки быстрее 40 км/ч считаются перескоком трека и не входят ни в путь, ни в скорость.",
+        "lim_scale": "Больше 20% отрезков быстрее 40 км/ч: ширина кадра в метрах не подходит к этому видео (крупный план, зум или смена ракурса). Километры и скорости здесь ненадёжны.",
         "lim_ffmpeg": "Не удалось перекодировать в H.264, оставлен исходный файл записи.",
         "err_type": "Нужен видеофайл mp4, mov, avi, mkv или webm",
         "err_imgsz": "Размер кадра детектора: 320, 640, 960 или 1280",
@@ -306,6 +310,8 @@ UI = {
         "lim_pass": "A pass is a stable change to another player. A single detector miss is dropped after two frames.",
         "lim_act": "Activity is only inside this clip: 70% distance, 30% time on the ball. It is not a match rating.",
         "lim_gap": "A gap longer than {n} s is not added to the distance.",
+        "lim_speed": "Speed is measured over 1 s segments with camera motion removed. Segments above 40 km/h count as track jumps and are excluded from distance and speed.",
+        "lim_scale": "More than 20% of segments are above 40 km/h: the frame width in metres does not fit this video (close-up, zoom or cut). Distances and speeds are unreliable here.",
         "lim_ffmpeg": "H.264 transcode failed, the raw recording file is kept.",
         "err_type": "Need a video file: mp4, mov, avi, mkv or webm",
         "err_imgsz": "Detector size: 320, 640, 960 or 1280",
@@ -347,6 +353,8 @@ PHRASES = {
     "Передача - мяч устойчиво перешёл к другому игроку. Короткий промах детектора отсекается двумя кадрами.": "lim_pass",
     "Активность - доля внутри этого клипа: 70% дистанция, 30% время у мяча. Это не рейтинг матча.": "lim_act",
     "Не удалось перекодировать в H.264, оставлен исходный файл записи.": "lim_ffmpeg",
+    "Скорость считается по отрезкам в 1 с, движение камеры вычитается. Отрезки быстрее 40 км/ч считаются перескоком трека и не входят ни в путь, ни в скорость.": "lim_speed",
+    "Больше 20% отрезков быстрее 40 км/ч: ширина кадра в метрах не подходит к этому видео (крупный план, зум или смена ракурса). Километры и скорости здесь ненадёжны.": "lim_scale",
 }
 
 

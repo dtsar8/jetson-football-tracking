@@ -119,6 +119,22 @@ class ShotsAndSpeedTest(unittest.TestCase):
         self.assertLess(st.min_speed_px_s, 10)
         self.assertAlmostEqual(st.max_speed_px_s, 300, delta=15)
 
+    def test_track_jump_is_rejected(self):
+        acc = MatchAccumulator(max_step_px_s=200.0)
+        for i, x in enumerate([0, 4, 8, 600, 604]):   # 600 px за 0.04 с = перескок
+            acc.update([Det(1, (x, 0, x + 20, 40), "игрок", "полевой")], i * 0.04, self.W, self.H)
+        self.assertEqual(acc.rejected_steps, 1)
+        self.assertAlmostEqual(acc.states[1].distance_px, 12.0)
+
+    def test_camera_pan_is_not_running(self):
+        # игрок стоит на поле, камера едет: в кадре он смещается на 10 px/кадр, offset столько же
+        acc = MatchAccumulator()
+        for i in range(30):
+            x = 500 - 10 * i
+            acc.update([Det(1, (x, 0, x + 20, 40), "игрок", "полевой")], i * 0.04, self.W, self.H,
+                       cam_offset=(-10.0 * i, 0.0))
+        self.assertAlmostEqual(acc.states[1].distance_px, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
