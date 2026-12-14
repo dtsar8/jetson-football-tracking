@@ -72,3 +72,12 @@ Auf dem Tablet: Browser → http://localhost:8888. `style.css` hat Fallbacks fü
         -v $PWD/ap:/ap pytorch:r36.4.tegra-aarch64-cu126-22.04 /ap/start.sh
   Tablet: WLAN "FB-Jetson" → Browser http://192.168.50.1:8888. Abschalten: `docker rm -f fb-ap`.
 - Demo-Knopf: zeigt die fertige Auswertung `FB_DEMO_JOB` (echter Clip), sonst das synthetische Beispiel.
+
+## 5. Letzte Geräte-Session vor Rückgabe (~19.12.2026) – Checkliste
+Einmal durchlaufen, alles Messbare vorher erledigen; danach `raw/` komplett auf den PC übernehmen (T8):
+    bash bench/env_capture.sh   # env_*.txt in raw/ ablegen (Gerät, Versionen, Power-Mode)
+    nvpmodel -q --verbose       # aktuellen Power-Mode notieren (Ausgangslage 15 W)
+1. **Hybrid-A/B** nach Schritt 3c (beide JSONs, Feld `model` prüft Fallback-Engine).
+2. **MAXN-Zeile**: auf MAXN schalten (`sudo nvpmodel -m <MAXN-ID aus -q>`, bei Bedarf `sudo jetson_clocks`), FP16-E2E wie Schritt 2 mit pipe + tegrastats (siehe "Leistung/Temperatur"), danach zurück auf 15 W. fps/Watt aus fps_e2e und mittlerem VDD_IN der tegrastats-Logs rechnen.
+3. **Kill-Test (T6)**: `docker compose -f compose.jetson.yaml up -d`, `docker compose ... ps` (Healthcheck muss nach start_period auf `healthy` gehen), dann Container hart beenden (`docker kill fb-fb-1` o. ä.) – `restart: unless-stopped` + Healthcheck müssen den Dienst ohne Handeingriff zurückbringen; `docker compose ... logs --tail=20` als Nachweis nach `raw/` kopieren.
+4. **T8-Backup**: `raw/` (alle JSONs/Logs, Engine-Hashes), `models/engines/`-Liste mit sha256 (`sha256sum models/engines/*`), Test-Clips und `env_*.txt` auf den PC übertragen; erst danach Gerät zurückgeben.

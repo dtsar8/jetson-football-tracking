@@ -38,8 +38,10 @@ Notes for Jetson:
 ## Tests
     PYTHONPATH=. python3 -m unittest discover -s tests
 
+(In the Jetson container all dependencies are preinstalled; on a PC use the vendored deps if present: `PYTHONPATH=.vendor:$PWD python3 -m unittest discover -s tests`.)
+
 ## Roadmap
-- [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall still weak (R 0.32 valid, 0.2 % of clip frames)
+- [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall weak (R 0.32 valid, 0.2 % of clip frames); hybrid COCO ball fallback added (PC: ball in 31 % of sampled frames), on-device A/B still open
 - [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) and football valid (FP16 +0.14 pp, INT8 −1.18 pp) – see [results/RESULTS.md](results/RESULTS.md)
 - [ ] MAXN vs 15 W, fps per watt
 - [ ] GPU pre/post-processing, DeepStream comparison
