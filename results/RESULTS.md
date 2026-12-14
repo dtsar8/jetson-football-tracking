@@ -128,7 +128,22 @@ MAXN (`bench/final_device_session.sh`, 2026-12-14): same hybrid config in MAXN_S
 - `docker kill` (exit 137) does **not** restart under `restart: unless-stopped` – an explicit operator stop is respected by design; service restored manually with `docker compose up -d`.
 - Crash simulation instead: SIGTERM to PID 1 from inside the container (uvicorn handler) – main process exits unexpectedly, daemon restarts the container automatically (RestartCount=1), `healthy` again within ~10–20 s. SIGKILL from inside the namespace is ignored by the kernel (namespace-init protection) – verified twice (`kill -9 1`, python `os.kill(1, SIGKILL)` had no effect).
 
+### Ball-focused retrain `fb_n2` (2026-12-14, local PC CPU)
+Alternative/complement to the hybrid fallback: continue training from run-1 `football.pt` for 30 epochs, lr0 0.002, on a ball-oversampled train copy (`datasets/football_aug/`: 298 → 812 images, ball annotations 258 → 774; valid/test unchanged), 4331 s. Diagnostics before retraining: conf sweep (valid ball AP 0.100 @conf 0.001 → 0.098 @0.25; val P/R are best-F1 points) and imgsz 960 (ball R 0.335 valid / 0.208 test) do not fix the ball.
+
+Valid (49 images): P 0.867, R 0.739, mAP50 0.785, mAP50-95 0.483 (run 1: 0.775 / 0.459).
+
+| Class | P | R | mAP50-95 | (run 1 R) |
+|---|---:|---:|---:|---:|
+| ball | 0.771 | 0.375 | 0.125 | 0.323 |
+| goalkeeper | 0.936 | 0.744 | 0.576 | 0.795 |
+| player | 0.946 | 0.976 | 0.689 | 0.964 |
+| referee | 0.815 | 0.868 | 0.545 | 0.820 |
+
+Test (25 images, `best.pt`): mAP50 0.813, mAP50-95 0.520, P 0.919, R 0.771 (run 1: 0.767 / 0.472, ball R 0.217). Ball test: P 0.874, R 0.292, mAP50-95 0.135.
+Clip through the local pipeline (1150 frames, full frames): ball in 27.8 % of frames at conf 0.25, 40.0 % at conf 0.1 (run 1: 0.2 % @0.25) – comparable ball visibility to the hybrid fallback (27.1 % on Jetson) without a second engine, at PC-CPU local timings (not device fps). Clip false-positive ball detections not counted. Jetson engine rebuild + device verification for `fb_n2` pending at time of writing.
+
 ## Not yet measured (open)
 - fps per watt for the 15 W configurations (MAXN hybrid measured: 30.66 fps at 12.45 W mean = 2.46 fps/W; INT8 e2e measured 2026-12-14: 30.36 fps at 15 W, see above).
-- Ball recall on real clips: hybrid fallback measured – PC sampled 31.3 %, Jetson e2e 27.1 % at +22.1 ms detect/frame. Retraining with more/rect ball data remains the alternative if the hybrid latency cost is unacceptable.
-- Test-split (25 images) mAP of the final model (only valid measured so far).
+- Ball recall on real clips: hybrid fallback measured – PC sampled 31.3 %, Jetson e2e 27.1 % at +22.1 ms detect/frame. Retrain `fb_n2` measured local: valid ball R 0.375 (target ≥ 0.5 not met), clip ball 27.8 % @conf 0.25 without fallback (local pipeline); Jetson verification of `fb_n2` engines pending.
+- Test-split mAP measured: run 1 mAP50-95 0.472, `fb_n2` 0.520 (local val). Clip ball false-positive rate not measured.
