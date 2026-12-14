@@ -16,3 +16,6 @@ COCO clip (1150 fr),yolo11n_fp32_640.engine,trt_fp32,FP32,,,,,23.3,31.9,0.27,15,
 COCO clip (1150 fr),yolo11n_fp16_640.engine,trt_fp16,FP16,,,,,30.68,22.3,0.27,15,640,,results/RESULTS.md
 football clip (1150 fr),football_fp16_640.engine + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid,FP16,,,,,,16.04,42.25,0.271,15,640,,raw/e2e_football_fp16_hybrid.json
 football clip (1150 fr),football_fp16_640.engine + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid_maxn,FP16,,,,,,30.66,20.35,0.271,MAXN_SUPER,640,12.45,raw/e2e_football_fp16_hybrid_maxn.json
+football valid,football_n2_fp16_640.engine,trt_fp16,FP16,0.777,0.4787,0.1184,11.06,,,,15,640,,raw/accuracy_football2.json
+football clip (1150 fr),football_n2_fp16_640.engine,trt_fp16,FP16,,,,,,26.78,19.71,0.006,15,640,,raw/e2e_football_n2_fp16_only.json
+football clip (1150 fr),football_fp16_640.engine(fb_n2) + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid,FP16,,,,,,16.74,41.07,0.272,15,640,,raw/e2e_football2_fp16.json
