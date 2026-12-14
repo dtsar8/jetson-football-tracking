@@ -121,12 +121,14 @@ Diagnosis first (raw/diag_ball_2026-12-14.txt): lowering conf (0.25→0.05: ball
 Full-pipeline PC run (`bench/e2e.py`, stride 2, 575 frames, encoder pipe, sequential): football only – ball 0.2 %, detect 92.6 ms/frame, 9.13 fps_e2e; hybrid – ball **28.3 %**, detect 187.1 ms/frame (+94.5 ms for the second model on PC CPU), 4.78 fps_e2e (raw/e2e_pc_*.json). First football-only attempt (encode 306 ms/frame, total 273 s) overlapped a server restart and was discarded/rerun clean (62.95 s).
 On-device A/B (2026-12-14, sequential, 15 W, both TRT FP16, RUNBOOK step 3c): football only – **26.87 fps**, detect 20.13 ms/frame, ball 0.2 %; hybrid – **16.04 fps**, detect 42.25 ms/frame (**+22.1 ms** for the second engine), ball **27.1 %**, track 13.7 ms/frame (`raw/e2e_football_fp16_only.json`, `raw/e2e_football_fp16_hybrid.json`). The second engine runs on ~99.8 % of frames (whenever the football model misses the ball), so the hybrid trades ~40 % e2e fps for ball visibility on this clip.
 
+MAXN (`bench/final_device_session.sh`, 2026-12-14): same hybrid config in MAXN_SUPER – **30.66 fps e2e**, detect 20.35 ms/frame (≈ 15 W football-only level), ball 27.1 %, track 7.0 ms/frame. Mean VDD_IN over the tegrastats log (96 samples @500 ms) = **12.45 W** → **2.46 fps/W**. Mode was switched back to 15 W afterwards (verified `nvpmodel -q`). The 15 W A/B runs above were not tegrastats-logged, so no measured fps/W for 15 W configurations yet (`raw/e2e_football_fp16_hybrid_maxn.json`, `raw/tegra_football_fp16_hybrid_maxn.log`).
+
 ### Restart/crash test (2026-12-14, on device, raw/killtest_2026-12-14.log)
 - Container recreated with healthcheck: `healthy` within ~20 s.
 - `docker kill` (exit 137) does **not** restart under `restart: unless-stopped` – an explicit operator stop is respected by design; service restored manually with `docker compose up -d`.
 - Crash simulation instead: SIGTERM to PID 1 from inside the container (uvicorn handler) – main process exits unexpectedly, daemon restarts the container automatically (RestartCount=1), `healthy` again within ~10–20 s. SIGKILL from inside the namespace is ignored by the kernel (namespace-init protection) – verified twice (`kill -9 1`, python `os.kill(1, SIGKILL)` had no effect).
 
 ## Not yet measured (open)
-- MAXN power mode row, fps per watt per configuration (INT8 e2e measured 2026-12-14: 30.36 fps, see above). MAXN needs sudo on the device itself – remote session has no passwordless sudo (checked 2026-12-14); one-shot script prepared: `bench/final_device_session.sh`.
+- fps per watt for the 15 W configurations (MAXN hybrid measured: 30.66 fps at 12.45 W mean = 2.46 fps/W; INT8 e2e measured 2026-12-14: 30.36 fps at 15 W, see above).
 - Ball recall on real clips: hybrid fallback measured – PC sampled 31.3 %, Jetson e2e 27.1 % at +22.1 ms detect/frame. Retraining with more/rect ball data remains the alternative if the hybrid latency cost is unacceptable.
 - Test-split (25 images) mAP of the final model (only valid measured so far).
