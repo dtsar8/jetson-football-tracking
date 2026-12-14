@@ -20,6 +20,41 @@ def resolve_weights(models_dir=None) -> tuple[str, str]:
     return weights, "yolo11n.pt (COCO: person и sports ball)"
 
 
+def resolve_ball_fallback(models_dir=None, main_weights: str | None = None, imgsz: int = 640):
+    """Запасная модель только для мяча (вариант A, 2026-12-14).
+
+    Если основная модель — COCO (yolo11n), она и так детектирует sports ball:
+    вторая модель не нужна. Для football-модели мяч на aerial-клипах почти не
+    находится (см. results/RESULTS.md), поэтому добавляем COCO как fallback.
+    Порядок: движок COCO под текущий imgsz -> локальный yolo11n.pt (любой imgsz).
+    """
+    folder = MODELS_DIR if models_dir is None else models_dir
+    main_name = Path(main_weights).name if main_weights else ""
+    if "yolo11n" in main_name:
+        return None
+    engines = folder / "engines"
+    for name in (f"yolo11n_fp16_{imgsz}.engine", f"yolo11n_fp32_{imgsz}.engine"):
+        candidate = engines / name
+        if candidate.is_file():
+            return str(candidate)
+    coco = folder / "yolo11n.pt"
+    return str(coco) if coco.is_file() else None
+
+
+def best_ball_from(xyxy, conf, cls, names):
+    """Лучший (по confidence) мяч в массивах детектора; None, если мяча нет."""
+    best = None
+    for i, class_id in enumerate(cls):
+        raw = names[int(class_id)] if isinstance(names, dict) else names[int(class_id)]
+        parsed = classify_name(str(raw))
+        if parsed is None or parsed[0] != "мяч":
+            continue
+        row = (float(conf[i]), xyxy[i], parsed[0], parsed[1])
+        if best is None or row[0] > best[0]:
+            best = row
+    return best
+
+
 def load_yolo(weights: str):
     cached = _MODELS.get(weights)
     if cached is not None:
@@ -45,7 +80,14 @@ def empty_detections():
 
 
 class YoloDetector:
-    def __init__(self, confidence: float, imgsz: int, weights: str | None = None) -> None:
+    def __init__(
+        self,
+        confidence: float,
+        imgsz: int,
+        weights: str | None = None,
+        ball_weights: str | None = None,
+        ball_fallback: bool = True,
+    ) -> None:
         if weights:
             title = Path(weights).name
         else:
@@ -54,6 +96,17 @@ class YoloDetector:
         self.confidence = confidence
         self.imgsz = imgsz
         self.name = title
+        # Гибрид (вариант A): COCO-модель только как запасной детектор мяча.
+        # Ошибка загрузки запасной модели не должна ломать основную детекцию.
+        self.ball_model = None
+        if ball_fallback:
+            resolved = ball_weights or resolve_ball_fallback(main_weights=weights, imgsz=imgsz)
+            if resolved:
+                try:
+                    self.ball_model = load_yolo(resolved)
+                    self.name = f"{title} + ball: {Path(resolved).name}"
+                except Exception:
+                    self.ball_model = None
         try:
             import torch
 
@@ -72,33 +125,51 @@ class YoloDetector:
         )[0]
         boxes = result.boxes
         if boxes is None or len(boxes) == 0:
-            return empty_detections()
-        xyxy = boxes.xyxy.cpu().numpy()
-        conf = boxes.conf.cpu().numpy()
-        cls = boxes.cls.cpu().numpy().astype(int)
+            xyxy = np.zeros((0, 4), dtype=float)
+            conf = np.zeros((0,), dtype=float)
+            cls = np.zeros((0,), dtype=int)
+        else:
+            xyxy = boxes.xyxy.cpu().numpy()
+            conf = boxes.conf.cpu().numpy()
+            cls = boxes.cls.cpu().numpy().astype(int)
         names = self.model.names
         keep_xyxy = []
         keep_conf = []
         keep_cls = []
         keep_label = []
         keep_role = []
-        best_ball = None
         for i, class_id in enumerate(cls):
             raw = names[int(class_id)] if isinstance(names, dict) else names[int(class_id)]
             parsed = classify_name(str(raw))
             if parsed is None:
                 continue
             label, role = parsed
-            row = (float(conf[i]), xyxy[i], label, role)
             if label == "мяч":
-                if best_ball is None or row[0] > best_ball[0]:
-                    best_ball = row
                 continue
             keep_xyxy.append(xyxy[i])
             keep_conf.append(float(conf[i]))
             keep_cls.append(3 if role == "вратарь" else (0 if label == "игрок" else 2))
             keep_label.append(label)
             keep_role.append(role)
+        best_ball = best_ball_from(xyxy, conf, cls, names)
+        if best_ball is None and getattr(self, "ball_model", None) is not None:
+            # Основная модель мяч не нашла — только мяч берём у запасной (COCO).
+            fb_result = self.ball_model.predict(
+                frame,
+                conf=self.confidence,
+                iou=0.5,
+                imgsz=self.imgsz,
+                device=self.device,
+                verbose=False,
+            )[0]
+            fb_boxes = fb_result.boxes
+            if fb_boxes is not None and len(fb_boxes) > 0:
+                best_ball = best_ball_from(
+                    fb_boxes.xyxy.cpu().numpy(),
+                    fb_boxes.conf.cpu().numpy(),
+                    fb_boxes.cls.cpu().numpy().astype(int),
+                    self.ball_model.names,
+                )
         if best_ball is not None:
             keep_xyxy.append(best_ball[1])
             keep_conf.append(best_ball[0])

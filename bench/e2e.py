@@ -40,6 +40,8 @@ ap.add_argument("--conf", type=float, default=0.25)
 ap.add_argument("--imgsz", type=int, default=640)
 ap.add_argument("--out", default=None)
 ap.add_argument("--weights", default=None, help="z. B. models/engines/yolo11n_fp16_640.engine (imgsz muss passen)")
+ap.add_argument("--ball-weights", default=None, help="Override Ball-Fallback (COCO); Standard: Auto-Auflösung in app/detect.py")
+ap.add_argument("--no-ball-fallback", action="store_true", help="Ball-Fallback (Hybrid) deaktivieren, z. B. für A/B-Messung")
 ap.add_argument("--encoder", choices=["mjpg", "pipe"], default="mjpg", help="mjpg = alt (MJPG + 2. Transcoding), pipe = ein Durchgang x264")
 a = ap.parse_args()
 
@@ -51,7 +53,8 @@ if a.demo:
     a.video = str(demo_dir / "demo.avi")
     write_demo_video(Path(a.video))
 else:
-    det = TimedDetector(YoloDetector(confidence=a.conf, imgsz=a.imgsz, weights=a.weights))
+    det = TimedDetector(YoloDetector(confidence=a.conf, imgsz=a.imgsz, weights=a.weights,
+                                     ball_weights=a.ball_weights, ball_fallback=not a.no_ball_fallback))
     det.detect(__import__("numpy").zeros((a.imgsz, a.imgsz, 3), dtype="uint8"))  # Warm-up
 det.calls = det.ball_frames = 0
 det.seconds = 0.0

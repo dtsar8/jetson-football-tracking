@@ -108,7 +108,18 @@ sha256: FP32 `efdc8c4e585b1d174e500d3f6a658feb388e320256b1e5550e655d9ea1a19211`,
 FP16 = 1.31× e2e vs PyTorch on the fine-tuned model. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process).
 Ball in the pipeline: 0.2 % of frames at conf 0.25 vs 27 % with COCO weights – a regression on this clip. Cause not verified; candidates: broadcast-only, 576×576-stretched training data vs the aerial + pitch-level clip, letterbox at runtime (see `datasets/README.md` limitations).
 
+### Hybrid ball fallback (variant A, measured 2026-12-14 on PC CPU)
+Diagnosis first (raw/diag_ball_2026-12-14.txt): lowering conf (0.25→0.05: ball in 0.9%→7.0% of sampled clip frames) and imgsz 1280 (0.0% at conf 0.25) do **not** fix the ball – it is a training-domain gap, not a threshold/resolution issue. Test-split mAP50-95 0.472 ≈ valid 0.459 (no overfitting).
+`YoloDetector` (`app/detect.py`) therefore runs the COCO model (`yolo11n`, engine `yolo11n_fp16_640` preferred) **only as a ball fallback**: if `football.pt` finds no ball in a frame, the best `sports ball` detection of the COCO model is used; all other COCO classes are ignored. Disable with `ball_fallback=False` / `bench.e2e --no-ball-fallback` for A/B measurement.
+
+| Config (PC CPU, sampled every 10th frame, 115 frames, conf 0.25) | ball in frames | detect ms/frame |
+|---|---:|---:|
+| `football.pt` only | 0.9 % | 75 |
+| Hybrid + COCO ball fallback | **31.3 %** | 131 |
+
+PC CPU numbers are not Jetson numbers. On-device A/B (both TRT FP16, sequential, same clip) is still open before device return (~19.12.2026): commands in `RUNBOOK_JETSON.md` step 3c; expect roughly +10–20 ms detect/frame for the second engine.
+
 ## Not yet measured (open)
 - INT8 end-to-end fps, MAXN power mode, fps per watt per configuration.
-- Ball recall on real clips (currently 0.2 % of frames) – more ball data / lower threshold / rect training.
+- Ball recall on real clips: hybrid fallback measured on PC (31.3 % of sampled frames); Jetson A/B e2e still open (RUNBOOK step 3c). Retraining with more/rect ball data remains the alternative if the hybrid costs too much latency on device.
 - Test-split (25 images) mAP of the final model (only valid measured so far).

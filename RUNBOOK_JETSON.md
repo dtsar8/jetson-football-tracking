@@ -40,6 +40,14 @@ Messen (gleicher Power-Mode wie fps-Messungen, nichts parallel):
       --classes person "sports ball" --out raw/accuracy_coco.json
 Nach dem Fine-Tuning dasselbe mit `models/football.pt` und `datasets/football/data.yaml`.
 
+## 3c. Hybrid Ball-Fallback A/B (Variante A, auf dem Gerät)
+Fußball-Modell findet den Ball auf dem Ziel-Clip kaum (0.2 % der Frames, COCO: 27 %); `YoloDetector` nutzt deshalb COCO (`yolo11n`) nur als Ball-Fallback, wenn das Fußball-Modell keinen Ball sieht. Zuerst sicherstellen, dass `models/engines/yolo11n_fp16_640.engine` existiert (`bash bench/build_engines.sh models/yolo11n.pt - 640`), sonst greift langsamer PyTorch-Fallback aus `models/yolo11n.pt` (im Feld `model` der JSON-Ausgabe sichtbar). A/B sequenziell, gleicher Power-Mode, nichts parallel:
+    docker compose -f compose.jetson.yaml exec fb python3 -m bench.e2e data/clip.mp4 --encoder pipe \
+      --weights models/engines/football_fp16_640.engine --no-ball-fallback --out raw/e2e_football_fp16_only.json
+    docker compose -f compose.jetson.yaml exec fb python3 -m bench.e2e data/clip.mp4 --encoder pipe \
+      --weights models/engines/football_fp16_640.engine --out raw/e2e_football_fp16_hybrid.json
+Erwartet: ball_frame_ratio deutlich höher im Hybrid, detect_ms/frame um den zweiten Engine-Durchlauf schlechter. Beide JSONs nach `raw/` auf dem PC übernehmen.
+
 ## 4. Fine-Tuning (geplant)
     python3 bench/train.py --data datasets/football/data.yaml --model models/yolo11n.pt --epochs 60 --name fb_n
     cp runs/train/fb_n/weights/best.pt models/football.pt
