@@ -1,6 +1,13 @@
 services:
   fb:
     restart: unless-stopped
+    healthcheck:
+      # Nur "Server lauscht auf 8876" prüfen (TCP), kein HTTP-Status: UI nutzt Basic Auth (401 = lebt trotzdem)
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8876), timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     build:
       context: .
       dockerfile: Dockerfile.jetson
