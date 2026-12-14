@@ -39,8 +39,8 @@ Notes for Jetson:
     PYTHONPATH=. python3 -m unittest discover -s tests
 
 ## Roadmap
-- [ ] Fine-tune on a football dataset (player / ball / referee / goalkeeper) – ball recall
-- [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) – football set after fine-tuning
+- [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall still weak (R 0.32 valid, 0.2 % of clip frames)
+- [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) and football valid (FP16 +0.14 pp, INT8 −1.18 pp) – see [results/RESULTS.md](results/RESULTS.md)
 - [ ] MAXN vs 15 W, fps per watt
 - [ ] GPU pre/post-processing, DeepStream comparison
 

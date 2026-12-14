@@ -63,6 +63,52 @@ Reading:
 - Ball −1.35 pp already appears at FP32, so it is not a precision effect. Likely cause (not verified): the .pt run uses rectangular letterbox, the static engine always 640×640.
 - INT8: −1.2 pp overall, −2.7 pp on the ball (the class that is already weakest), for −20 % inference time (11.0 → 8.8 ms). Inference is no longer the bottleneck in the e2e pipeline (CPU pre/post ≈ 10.7 ms) → **FP16 stays the default**.
 
+## Fine-tuned football model (2026-12-14)
+Dataset: football-players-detection v20 (Roboflow, CC BY 4.0), 298/49/25 images, classes ball/goalkeeper/player/referee (`datasets/README.md`).
+Training: YOLO11n → 60 epochs, imgsz 640, batch 16 on PC CPU (torch 2.15.0+cpu via `.vendor`, Ultralytics 8.4.200), `bench/train.py`, 3404 s total. Weights: `models/football.pt`, sha256 `89aded7a510132b4b1778c3638b818c9a754b305775ddb780d63d527d4766e2a` (run dir `runs/detect/runs/train/fb_n/` – project path nests under `runs/detect/`).
+
+Valid split (49 images, final `model.val` after training): P 0.886, R 0.726, mAP50 0.775, mAP50-95 0.459 (epoch 60 = best).
+
+| Class | P | R | mAP50 | mAP50-95 | Instances |
+|---|---:|---:|---:|---:|---:|
+| ball | 0.829 | 0.323 | 0.329 | 0.100 | 45 |
+| goalkeeper | 0.934 | 0.795 | 0.909 | 0.565 | 39 |
+| player | 0.931 | 0.964 | 0.979 | 0.664 | 973 |
+| referee | 0.865 | 0.820 | 0.882 | 0.508 | 117 |
+
+Ball recall is the weak point (dataset imbalance: 7427 player vs 327 ball annotations overall).
+
+### Accuracy: PyTorch vs TensorRT (football valid, Jetson)
+Same protocol as the COCO section above (imgsz 640, batch 1, conf 0.001, iou 0.7, `bench/accuracy.py`), raw: `raw/accuracy_football.json`. 49 images → deltas below ≈ ±0.3 pp are noise.
+
+| Model | mAP50 | mAP50-95 | Δ mAP50-95 (pp) | inference ms |
+|---|---:|---:|---:|---:|
+| PyTorch | 0.7747 | 0.4591 | ref | 33.6 |
+| TRT FP32 | 0.7677 | 0.4615 | +0.25 | 19.5 |
+| TRT FP16 | 0.7677 | 0.4605 | +0.14 | 10.6 |
+| TRT INT8 | 0.7751 | 0.4473 | −1.18 | 8.3 |
+
+INT8 per-class Δ mAP50-95: goalkeeper −1.67, player −1.62, referee −1.26, ball −0.17 pp. Ball ≈ 0.10 in every variant – its problem is in the training data, not the precision.
+
+### Engine build (on device, from `models/football.pt`)
+| Precision | Build time | Size |
+|---|---:|---:|
+| FP32 | 209 s | 12 MB |
+| FP16 | 461 s | 8.3 MB |
+| INT8 (calibrated on `datasets/football/data.yaml`) | 641 s | 5.3 MB |
+
+sha256: FP32 `efdc8c4e585b1d174e500d3f6a658feb388e320256b1e5550e655d9ea1a19211`, FP16 `03fb65152b90761f832cc1ab139521d3310e99498d2ca0424bb78809036351f9`, INT8 `e6f268dd63b6713cfdb94008a5c805eeca4ff10dbd0bfe4f615049b4768254ff` (full list: `raw/engine_hashes_jetson.txt`).
+
+### End-to-end (same clip/protocol as above, `--encoder pipe`, sequential runs)
+| Backend | fps e2e | detect ms/frame | track ms/frame | ball found in frames |
+|---|---:|---:|---:|---:|
+| PyTorch (`football.pt`) | 20.24 | 35.0 | 8.1 | 0.2 % |
+| TRT FP16 | 26.60 | 20.2 | 11.1 | 0.2 % |
+
+FP16 = 1.31× e2e vs PyTorch on the fine-tuned model. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process).
+Ball in the pipeline: 0.2 % of frames at conf 0.25 vs 27 % with COCO weights – a regression on this clip. Cause not verified; candidates: broadcast-only, 576×576-stretched training data vs the aerial + pitch-level clip, letterbox at runtime (see `datasets/README.md` limitations).
+
 ## Not yet measured (open)
-- mAP on football data (player/ball/referee/goalkeeper) – needs the fine-tuned model.
 - INT8 end-to-end fps, MAXN power mode, fps per watt per configuration.
+- Ball recall on real clips (currently 0.2 % of frames) – more ball data / lower threshold / rect training.
+- Test-split (25 images) mAP of the final model (only valid measured so far).
