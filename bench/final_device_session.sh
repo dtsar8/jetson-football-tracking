@@ -14,11 +14,11 @@ mkdir -p raw
 BEFORE_ID="$(nvpmodel -q 2>/dev/null | tail -n 1 | tr -d '[:space:]')"
 [[ "$BEFORE_ID" =~ ^[0-9]+$ ]] || { echo "Kann aktuelle nvpmodel-ID nicht lesen (nvpmodel -q):" >&2; nvpmodel -q >&2; exit 1; }
 
-PMODE_LINE="$(grep -i '<PMODE' /etc/nvpmodel.conf | grep -i 'MAXN' | head -n 1 || true)"
-MAXN_ID="$(printf '%s' "$PMODE_LINE" | sed -nE 's/.*id="([0-9]+)".*/\1/p')"
+PMODE_LINE="$(grep 'POWER_MODEL' /etc/nvpmodel.conf | grep -i 'MAXN' | head -n 1 || true)"
+MAXN_ID="$(printf '%s' "$PMODE_LINE" | sed -nE 's/.*ID=([0-9]+).*/\1/p')"
 [[ -n "$MAXN_ID" ]] || {
   echo "MAXN-Modus in /etc/nvpmodel.conf nicht gefunden. Verfügbar:" >&2
-  grep -i '<PMODE' /etc/nvpmodel.conf >&2 || true
+  grep 'POWER_MODEL ID=' /etc/nvpmodel.conf >&2 || true
   exit 1
 }
 echo "Aktuell: Modus $BEFORE_ID | MAXN-ID: $MAXN_ID"
