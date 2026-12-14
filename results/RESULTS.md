@@ -104,8 +104,9 @@ sha256: FP32 `efdc8c4e585b1d174e500d3f6a658feb388e320256b1e5550e655d9ea1a19211`,
 |---|---:|---:|---:|---:|
 | PyTorch (`football.pt`) | 20.24 | 35.0 | 8.1 | 0.2 % |
 | TRT FP16 | 26.60 | 20.2 | 11.1 | 0.2 % |
+| TRT INT8 | 30.36 | 17.5 | 9.6 | 0.0 % |
 
-FP16 = 1.31× e2e vs PyTorch on the fine-tuned model. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process).
+FP16 = 1.31× e2e vs PyTorch on the fine-tuned model; INT8 = 1.50× (30.36 fps, `raw/e2e_football_int8.json`) at −1.18 pp mAP50-95. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process). Tabellarische Übersicht aller Läufe: `results/summary.csv`, Diagramm: `results/summary_fps_map.png`.
 Ball in the pipeline: 0.2 % of frames at conf 0.25 vs 27 % with COCO weights – a regression on this clip. Cause not verified; candidates: broadcast-only, 576×576-stretched training data vs the aerial + pitch-level clip, letterbox at runtime (see `datasets/README.md` limitations).
 
 ### Hybrid ball fallback (variant A, measured 2026-12-14 on PC CPU)
@@ -120,6 +121,6 @@ Diagnosis first (raw/diag_ball_2026-12-14.txt): lowering conf (0.25→0.05: ball
 PC CPU numbers are not Jetson numbers. On-device A/B (both TRT FP16, sequential, same clip) is still open before device return (~19.12.2026): commands in `RUNBOOK_JETSON.md` step 3c; expect roughly +10–20 ms detect/frame for the second engine.
 
 ## Not yet measured (open)
-- INT8 end-to-end fps, MAXN power mode, fps per watt per configuration.
+- MAXN power mode row, fps per watt per configuration (INT8 e2e measured 2026-12-14: 30.36 fps, see above).
 - Ball recall on real clips: hybrid fallback measured on PC (31.3 % of sampled frames); Jetson A/B e2e still open (RUNBOOK step 3c). Retraining with more/rect ball data remains the alternative if the hybrid costs too much latency on device.
 - Test-split (25 images) mAP of the final model (only valid measured so far).

@@ -1,0 +1,16 @@
+dataset,weights,backend,precision,map50,map50_95,ball_map50_95,inference_ms,fps_e2e,detect_ms,ball_frame_ratio,power_mode_w,imgsz,source
+COCO val2017,models/yolo11n.pt,pytorch,FP32,0.5461,0.3888,0.3658,28.57,,,,15,640,raw/accuracy_coco.json
+COCO val2017,models/engines/yolo11n_fp32_640.engine,trt_fp32,FP32,0.545,0.3878,0.3523,19.87,,,,15,640,raw/accuracy_coco.json
+COCO val2017,models/engines/yolo11n_fp16_640.engine,trt_fp16,FP16,0.545,0.388,0.3522,11.0,,,,15,640,raw/accuracy_coco.json
+COCO val2017,models/engines/yolo11n_int8_640.engine,trt_int8,INT8,0.5338,0.3768,0.3392,8.79,,,,15,640,raw/accuracy_coco.json
+football valid,models/football.pt,pytorch,FP32,0.7747,0.4591,0.1004,33.61,,,,15,640,raw/accuracy_football.json
+football valid,models/engines/football_fp32_640.engine,trt_fp32,FP32,0.7677,0.4615,0.1045,19.52,,,,15,640,raw/accuracy_football.json
+football valid,models/engines/football_fp16_640.engine,trt_fp16,FP16,0.7677,0.4605,0.1045,10.64,,,,15,640,raw/accuracy_football.json
+football valid,models/engines/football_int8_640.engine,trt_int8,INT8,0.7751,0.4473,0.0987,8.33,,,,15,640,raw/accuracy_football.json
+football clip (1150 fr),football.pt,pytorch,,,,,,20.24,35.0,0.002,15,640,raw/e2e_football_pytorch.json
+football clip (1150 fr),football_fp16_640.engine,trt_fp16,,,,,,26.6,20.23,0.002,15,640,raw/e2e_football_fp16.json
+football clip (1150 fr),football_int8_640.engine,trt_int8,,,,,,30.36,17.49,0.0,15,640,raw/e2e_football_int8.json
+COCO clip (1150 fr),yolo11n.pt (mjpg baseline),pytorch,FP32,,,,,10.67,35.7,0.279,15,640,results/RESULTS.md
+COCO clip (1150 fr),yolo11n.pt,pytorch,FP32,,,,,21.34,37.9,0.279,15,640,results/RESULTS.md
+COCO clip (1150 fr),yolo11n_fp32_640.engine,trt_fp32,FP32,,,,,23.3,31.9,0.27,15,640,results/RESULTS.md
+COCO clip (1150 fr),yolo11n_fp16_640.engine,trt_fp16,FP16,,,,,30.68,22.3,0.27,15,640,results/RESULTS.md
