@@ -14,3 +14,4 @@ COCO clip (1150 fr),yolo11n.pt (mjpg baseline),pytorch,FP32,,,,,10.67,35.7,0.279
 COCO clip (1150 fr),yolo11n.pt,pytorch,FP32,,,,,21.34,37.9,0.279,15,640,results/RESULTS.md
 COCO clip (1150 fr),yolo11n_fp32_640.engine,trt_fp32,FP32,,,,,23.3,31.9,0.27,15,640,results/RESULTS.md
 COCO clip (1150 fr),yolo11n_fp16_640.engine,trt_fp16,FP16,,,,,30.68,22.3,0.27,15,640,results/RESULTS.md
+football clip (1150 fr),football_fp16_640.engine + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid,FP16,,,,,,16.04,42.25,0.271,15,640,raw/e2e_football_fp16_hybrid.json
