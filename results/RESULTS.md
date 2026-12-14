@@ -118,6 +118,7 @@ Diagnosis first (raw/diag_ball_2026-12-14.txt): lowering conf (0.25→0.05: ball
 | `football.pt` only | 0.9 % | 75 |
 | Hybrid + COCO ball fallback | **31.3 %** | 131 |
 
+Full-pipeline PC run (`bench/e2e.py`, stride 2, 575 frames, encoder pipe, sequential): football only – ball 0.2 %, detect 92.6 ms/frame, 9.13 fps_e2e; hybrid – ball **28.3 %**, detect 187.1 ms/frame (+94.5 ms for the second model on PC CPU), 4.78 fps_e2e (raw/e2e_pc_*.json). First football-only attempt (encode 306 ms/frame, total 273 s) overlapped a server restart and was discarded/rerun clean (62.95 s).
 PC CPU numbers are not Jetson numbers. On-device A/B (both TRT FP16, sequential, same clip) is still open before device return (~19.12.2026): commands in `RUNBOOK_JETSON.md` step 3c; expect roughly +10–20 ms detect/frame for the second engine.
 
 ## Not yet measured (open)
