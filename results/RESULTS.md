@@ -122,6 +122,6 @@ Full-pipeline PC run (`bench/e2e.py`, stride 2, 575 frames, encoder pipe, sequen
 PC CPU numbers are not Jetson numbers. On-device A/B (both TRT FP16, sequential, same clip) is still open before device return (~19.12.2026): commands in `RUNBOOK_JETSON.md` step 3c; expect roughly +10–20 ms detect/frame for the second engine.
 
 ## Not yet measured (open)
-- MAXN power mode row, fps per watt per configuration (INT8 e2e measured 2026-12-14: 30.36 fps, see above).
+- MAXN power mode row, fps per watt per configuration (INT8 e2e measured 2026-12-14: 30.36 fps, see above). MAXN needs sudo on the device itself – remote session has no passwordless sudo (checked 2026-12-14); one-shot script prepared: `bench/final_device_session.sh`.
 - Ball recall on real clips: hybrid fallback measured on PC (31.3 % of sampled frames); Jetson A/B e2e still open (RUNBOOK step 3c). Retraining with more/rect ball data remains the alternative if the hybrid costs too much latency on device.
 - Test-split (25 images) mAP of the final model (only valid measured so far).
