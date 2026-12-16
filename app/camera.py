@@ -15,6 +15,8 @@ MIN_POINTS = 12       # меньше точек – сдвиг не оценив
 
 class CameraMotion:
     def __init__(self) -> None:
+        # Маленькие кадры (320px): мультитре­динг OpenCV даёт оверхед, ограничиваем до 2 потоков.
+        cv2.setNumThreads(2)
         self.prev_gray = None
         self.prev_pts = None
         self.scale = 1.0

@@ -238,16 +238,24 @@ def process_video(
                 detections = crop_stands(detections, height, crop_top)
                 c1 = clock()
                 tm["detect"] += c1 - c0
+                _t0 = clock()
                 tracked = tracker.update(detections)
+                _t1 = clock()
+                tm["trk_tracker"] = tm.get("trk_tracker", 0.0) + (_t1 - _t0)
                 items = _items_from_tracked(tracked, frame)
+                _t2 = clock()
+                tm["trk_items"] = tm.get("trk_items", 0.0) + (_t2 - _t1)
                 t = frame_idx / fps
                 cam = camera.update(frame, [d.xyxy for d in items])
+                _t3 = clock()
+                tm["trk_camera"] = tm.get("trk_camera", 0.0) + (_t3 - _t2)
                 acc.update(items, t, width, height, cam_offset=cam)
                 for det in items:
                     fx = int(round((float(det.xyxy[0]) + float(det.xyxy[2])) / 2))
                     fy = int(round(float(det.xyxy[3])))
                     trails.setdefault(det.track_id, deque(maxlen=TRAIL)).append((fx, fy))
                 c2 = clock()
+                tm["trk_acc"] = tm.get("trk_acc", 0.0) + (c2 - _t3)
                 tm["track"] += c2 - c1
                 _draw(frame, items, acc.states, trails)
                 c3 = clock()
