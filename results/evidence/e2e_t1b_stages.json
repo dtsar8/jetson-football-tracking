@@ -1,0 +1,27 @@
+{
+  "model": "yolo11n.pt (COCO: person и sports ball)",
+  "imgsz": 640,
+  "frames": 1150,
+  "total_s": 107.75,
+  "fps_e2e": 10.67,
+  "detect_ms_per_frame": 35.64,
+  "detect_share": 0.38,
+  "ball_frame_ratio": 0.279,
+  "stage_ms_per_frame": {
+    "decode": 1.43,
+    "detect": 35.67,
+    "track": 2.21,
+    "draw": 0.86,
+    "encode": 23.4,
+    "post_transcode": 30.11
+  },
+  "stage_share": {
+    "decode": 0.015,
+    "detect": 0.381,
+    "track": 0.024,
+    "draw": 0.009,
+    "encode": 0.25,
+    "post_transcode": 0.321
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

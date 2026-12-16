@@ -1,0 +1,36 @@
+{
+  "model": "football_n2_fp16_640.engine + ball: yolo11n_fp16_640.engine",
+  "imgsz": 640,
+  "encoder": "pipe",
+  "frames": 1150,
+  "total_s": 70.49,
+  "fps_e2e": 16.32,
+  "detect_ms_per_frame": 42.61,
+  "detect_share": 0.695,
+  "ball_frame_ratio": 0.273,
+  "stage_ms_per_frame": {
+    "decode": 1.93,
+    "detect": 42.65,
+    "track": 12.08,
+    "draw": 0.35,
+    "encode": 4.12,
+    "trk_tracker": 0.84,
+    "trk_items": 0.15,
+    "trk_camera": 8.67,
+    "trk_acc": 2.41,
+    "post_transcode": 0.0
+  },
+  "stage_share": {
+    "decode": 0.031,
+    "detect": 0.696,
+    "track": 0.197,
+    "draw": 0.006,
+    "encode": 0.067,
+    "trk_tracker": 0.014,
+    "trk_items": 0.003,
+    "trk_camera": 0.141,
+    "trk_acc": 0.039,
+    "post_transcode": 0.0
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

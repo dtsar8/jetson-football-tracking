@@ -1,0 +1,28 @@
+{
+  "model": "football.pt",
+  "imgsz": 640,
+  "encoder": "pipe",
+  "frames": 575,
+  "total_s": 62.95,
+  "fps_e2e": 9.13,
+  "detect_ms_per_frame": 92.59,
+  "detect_share": 0.846,
+  "ball_frame_ratio": 0.002,
+  "stage_ms_per_frame": {
+    "decode": 4.91,
+    "detect": 92.6,
+    "track": 6.84,
+    "draw": 0.09,
+    "encode": 4.36,
+    "post_transcode": 0.68
+  },
+  "stage_share": {
+    "decode": 0.045,
+    "detect": 0.846,
+    "track": 0.062,
+    "draw": 0.001,
+    "encode": 0.04,
+    "post_transcode": 0.006
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

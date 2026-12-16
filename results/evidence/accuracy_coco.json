@@ -1,0 +1,89 @@
+{
+  "data": "datasets/coco_val.yaml",
+  "rows": [
+    {
+      "weights": "models/yolo11n.pt",
+      "tag": "pytorch",
+      "imgsz": 640,
+      "map50": 0.5461322410725618,
+      "map50_95": 0.38877567926364476,
+      "precision": 0.6520214398994525,
+      "recall": 0.5046385366119779,
+      "per_class_map50_95": {
+        "person": 0.5177983719122083,
+        "sports ball": 0.36580973316721177
+      },
+      "inference_ms": 28.57,
+      "val_s": 277.9,
+      "d_map50_pp": 0.0,
+      "d_map50_95_pp": 0.0,
+      "d_per_class_pp": {
+        "person": 0.0,
+        "sports ball": 0.0
+      }
+    },
+    {
+      "weights": "models/engines/yolo11n_fp32_640.engine",
+      "tag": "trt_fp32",
+      "imgsz": 640,
+      "map50": 0.5449829578495081,
+      "map50_95": 0.3878314058370361,
+      "precision": 0.6502320197634149,
+      "recall": 0.4977840878648725,
+      "per_class_map50_95": {
+        "person": 0.5183244257966255,
+        "sports ball": 0.3523344416094318
+      },
+      "inference_ms": 19.87,
+      "val_s": 275.2,
+      "d_map50_pp": -0.11,
+      "d_map50_95_pp": -0.09,
+      "d_per_class_pp": {
+        "person": 0.05,
+        "sports ball": -1.35
+      }
+    },
+    {
+      "weights": "models/engines/yolo11n_fp16_640.engine",
+      "tag": "trt_fp16",
+      "imgsz": 640,
+      "map50": 0.5449959188854658,
+      "map50_95": 0.38799511156705746,
+      "precision": 0.6489024192473921,
+      "recall": 0.4988870030223643,
+      "per_class_map50_95": {
+        "person": 0.5183244862006913,
+        "sports ball": 0.3521957710779031
+      },
+      "inference_ms": 11.0,
+      "val_s": 229.3,
+      "d_map50_pp": -0.11,
+      "d_map50_95_pp": -0.08,
+      "d_per_class_pp": {
+        "person": 0.05,
+        "sports ball": -1.36
+      }
+    },
+    {
+      "weights": "models/engines/yolo11n_int8_640.engine",
+      "tag": "trt_int8",
+      "imgsz": 640,
+      "map50": 0.5337764043395238,
+      "map50_95": 0.3768252959030716,
+      "precision": 0.6421891570020344,
+      "recall": 0.4914510489784411,
+      "per_class_map50_95": {
+        "person": 0.5064445303173947,
+        "sports ball": 0.33923558678537485
+      },
+      "inference_ms": 8.79,
+      "val_s": 216.3,
+      "d_map50_pp": -1.24,
+      "d_map50_95_pp": -1.2,
+      "d_per_class_pp": {
+        "person": -1.14,
+        "sports ball": -2.66
+      }
+    }
+  ]
+}

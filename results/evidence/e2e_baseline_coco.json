@@ -1,0 +1,11 @@
+{
+  "model": "yolo11n.pt (COCO: person и sports ball)",
+  "imgsz": 640,
+  "frames": 1150,
+  "total_s": 108.55,
+  "fps_e2e": 10.59,
+  "detect_ms_per_frame": 35.79,
+  "detect_share": 0.379,
+  "ball_frame_ratio": 0.279,
+  "note": "total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

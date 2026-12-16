@@ -1,7 +1,7 @@
 # Results – Jetson Orin Nano 8 GB, 2026-12-08
 
 Setup: JetPack 6 (L4T R36.4.4), TensorRT 10.3.0, torch 2.11 (CUDA), Ultralytics 8.4.201, power mode **15 W**, batch 1, imgsz 640.
-Model: YOLO11n, COCO weights (classes `person`, `sports ball`) – no fine-tuning yet.
+Model: YOLO11n, COCO weights (classes `person`, `sports ball`) – no fine-tuning yet (baseline setup of 2026-12-08; fine-tuning follows below).
 Clip: 46 s, 1280×720, 25 fps, 1150 frames, Mixkit License (aerial + pitch-level shots), not redistributed.
 Every row: full pipeline decode → detect → ByteTrack → draw → H.264 encode. Run-to-run variation ≈ ±1 %.
 
@@ -106,7 +106,7 @@ sha256: FP32 `efdc8c4e585b1d174e500d3f6a658feb388e320256b1e5550e655d9ea1a19211`,
 | TRT FP16 | 26.60 | 20.2 | 11.1 | 0.2 % |
 | TRT INT8 | 30.36 | 17.5 | 9.6 | 0.0 % |
 
-FP16 = 1.31× e2e vs PyTorch on the fine-tuned model; INT8 = 1.50× (30.36 fps, `raw/e2e_football_int8.json`) at −1.18 pp mAP50-95. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process). Tabellarische Übersicht aller Läufe: `results/summary.csv`, Diagramm: `results/summary_fps_map.png`.
+FP16 = 1.31× e2e vs PyTorch on the fine-tuned model; INT8 = 1.50× (30.36 fps, `raw/e2e_football_int8.json`) at −1.18 pp mAP50-95. Track share is now 29 % (next lever per Amdahl). Tegrastats peaks ≈ 44.5 °C, VDD_IN ≈ 7–8 W, no throttling (`raw/tegra_football_*.log`; the pytorch log also contains preceding idle from a stray logger process). Tabellarische Übersicht aller Läufe: `results/summary.csv`, Diagramm: `results/summary_fps_map.png`. Anonymisierte Roh-JSON-Kopien der gemessenen Läufe: `results/evidence/` (Originale in `raw/`, lokal).
 Ball in the pipeline: 0.2 % of frames at conf 0.25 vs 27 % with COCO weights – a regression on this clip. Cause not verified; candidates: broadcast-only, 576×576-stretched training data vs the aerial + pitch-level clip, letterbox at runtime (see `datasets/README.md` limitations).
 
 ### Hybrid ball fallback (variant A, measured 2026-12-14 on PC CPU)
@@ -121,7 +121,7 @@ Diagnosis first (raw/diag_ball_2026-12-14.txt): lowering conf (0.25→0.05: ball
 Full-pipeline PC run (`bench/e2e.py`, stride 2, 575 frames, encoder pipe, sequential): football only – ball 0.2 %, detect 92.6 ms/frame, 9.13 fps_e2e; hybrid – ball **28.3 %**, detect 187.1 ms/frame (+94.5 ms for the second model on PC CPU), 4.78 fps_e2e (raw/e2e_pc_*.json). First football-only attempt (encode 306 ms/frame, total 273 s) overlapped a server restart and was discarded/rerun clean (62.95 s).
 On-device A/B (2026-12-14, sequential, 15 W, both TRT FP16, RUNBOOK step 3c): football only – **26.87 fps**, detect 20.13 ms/frame, ball 0.2 %; hybrid – **16.04 fps**, detect 42.25 ms/frame (**+22.1 ms** for the second engine), ball **27.1 %**, track 13.7 ms/frame (`raw/e2e_football_fp16_only.json`, `raw/e2e_football_fp16_hybrid.json`). The second engine runs on ~99.8 % of frames (whenever the football model misses the ball), so the hybrid trades ~40 % e2e fps for ball visibility on this clip.
 
-MAXN (`bench/final_device_session.sh`, 2026-12-14): same hybrid config in MAXN_SUPER – **30.66 fps e2e**, detect 20.35 ms/frame (≈ 15 W football-only level), ball 27.1 %, track 7.0 ms/frame. Mean VDD_IN over the tegrastats log (96 samples @500 ms) = **12.45 W** → **2.46 fps/W**. Mode was switched back to 15 W afterwards (verified `nvpmodel -q`). A clean 15 W hybrid run with tegrastats followed on 2026-12-16 (see open list): 16.32 fps at 6.67 W run-window mean = 2.45 fps/W ≈ MAXN efficiency (`raw/e2e_football_fp16_hybrid_maxn.json`, `raw/tegra_football_fp16_hybrid_maxn.log`).
+MAXN (`bench/final_device_session.sh`, 2026-12-14): same hybrid config in MAXN_SUPER – **30.66 fps e2e**, detect 20.35 ms/frame (≈ 15 W football-only level), ball 27.1 %, track 7.0 ms/frame. Mean VDD_IN over the tegrastats log (96 samples @500 ms) = **12.45 W** → **2.46 fps/W**. Mode was switched back to 15 W afterwards (verified `nvpmodel -q`). A clean 15 W hybrid run with tegrastats followed on 2026-12-16 (see open list): 16.32 fps at 6.67 W run-window mean = 2.45 fps/W ≈ MAXN efficiency (`raw/e2e_football_n2_fp16_hybrid_15w_2026-12-16.json`, `raw/tegra_hybrid_fp16_15w_2026-12-16.log`).
 
 ### Restart/crash test (2026-12-14, on device, raw/killtest_2026-12-14.log)
 - Container recreated with healthcheck: `healthy` within ~20 s.

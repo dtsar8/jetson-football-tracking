@@ -2,7 +2,9 @@
 
 Edge-AI case study: detect and track players and the ball in football video **on a Jetson Orin Nano (15 W)**, then measure and optimise the whole pipeline – not only the model.
 
-**Result so far: 10.7 → 30.7 fps end-to-end (2.9×)** on the same clip and hardware. Details and raw numbers: [results/RESULTS.md](results/RESULTS.md).
+**Pipeline with COCO weights: 10.7 → 30.7 fps end-to-end (2.9×)** on the same clip and hardware. **Fine-tuned roles model (TensorRT FP16): 26.6 fps — ball visibility on this clip comes from the hybrid COCO ball fallback (27.1 % of frames at 16.0 fps).** Details and raw numbers: [results/RESULTS.md](results/RESULTS.md).
+
+COCO pipeline steps:
 
 | Step | fps e2e |
 |---|---:|
@@ -19,11 +21,13 @@ Edge-AI case study: detect and track players and the ball in football video **on
 ## Method
 1. Measure end-to-end first, then per stage (`bench/e2e.py` → `stage_ms_per_frame`)
 2. Fix the biggest bottleneck, re-measure (Amdahl: optimise what dominates)
-3. Pin versions, record environment (`bench/env_capture.sh`), keep weights/engines out of Git, verify by sha256
-4. Claim only what is measured – accuracy of FP16/INT8 is listed as open until validated
+3. Record versions per run (`bench/env_capture.sh`); Jetson base image is tag-pinned and torch is pinned via `constraints.txt`, other dependencies resolve at build time and are recorded, not locked. Keep weights/engines out of Git, verify by sha256
+4. Claim only what is measured – FP32/FP16/INT8 accuracy is validated in `results/RESULTS.md`; open items stay listed there
 
 ## Quick start (Jetson)
 See [RUNBOOK_JETSON.md](RUNBOOK_JETSON.md).
+
+Prerequisites (not in git): create `.env` from `.env.example` and set `FB_PASSWORD` (compose requires it); place a test clip at `data/clip.mp4` (source/license: `data/CLIP_SOURCE.md`) and COCO weights at `models/yolo11n.pt` (sha256 `0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1`).
 
     docker compose -f compose.jetson.yaml up -d --build
     docker compose -f compose.jetson.yaml exec fb python3 -m bench.e2e --demo
@@ -41,9 +45,9 @@ Notes for Jetson:
 (In the Jetson container all dependencies are preinstalled; on a PC use the vendored deps if present: `PYTHONPATH=.vendor:$PWD python3 -m unittest discover -s tests`.)
 
 ## Roadmap
-- [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall weak (R 0.32 valid, 0.2 % of clip frames); hybrid COCO ball fallback added (PC: ball in 31 % of sampled frames), on-device A/B still open
+- [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall weak (R 0.32 valid, 0.2 % of clip frames); hybrid COCO ball fallback added and measured on device (ball 27.1 % at 16.0 fps, 15 W; isolated fb_n2 ball 0.6 % on this clip – domain gap, see RESULTS.md)
 - [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) and football valid (FP16 +0.14 pp, INT8 −1.18 pp) – see [results/RESULTS.md](results/RESULTS.md)
-- [ ] MAXN vs 15 W, fps per watt
+- [x] MAXN vs 15 W, fps per watt (hybrid: MAXN 30.66 fps @ 12.45 W mean = 2.46 fps/W; 15 W 2.45 fps/W)
 - [ ] GPU pre/post-processing, DeepStream comparison
 
 ## Licences

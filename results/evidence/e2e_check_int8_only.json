@@ -1,0 +1,28 @@
+{
+  "model": "football_n2_int8_640.engine",
+  "imgsz": 640,
+  "encoder": "pipe",
+  "frames": 1150,
+  "total_s": 37.77,
+  "fps_e2e": 30.45,
+  "detect_ms_per_frame": 16.72,
+  "detect_share": 0.509,
+  "ball_frame_ratio": 0.002,
+  "stage_ms_per_frame": {
+    "decode": 1.76,
+    "detect": 16.75,
+    "track": 10.57,
+    "draw": 0.2,
+    "encode": 3.41,
+    "post_transcode": 0.15
+  },
+  "stage_share": {
+    "decode": 0.054,
+    "detect": 0.51,
+    "track": 0.322,
+    "draw": 0.006,
+    "encode": 0.104,
+    "post_transcode": 0.005
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

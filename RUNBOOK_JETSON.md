@@ -27,10 +27,15 @@ INT8 nur mit Kalibrierdatensatz: `bash bench/build_engines.sh models/football.pt
 
 ## 3b. Genauigkeit PyTorch vs FP32/FP16/INT8 (mAP)
 Nur COCO val2017 (~1 GB) statt komplettem coco.yaml (~20 GB train):
-    mkdir -p datasets/coco && cd datasets/coco
-    curl -fLO https://github.com/ultralytics/assets/releases/download/v0.0.0/coco2017labels.zip && python3 -m zipfile -e coco2017labels.zip ..
-    curl -fLO http://images.cocodataset.org/zips/val2017.zip && python3 -m zipfile -e val2017.zip images   # images/val2017 existiert schon leer!
-    # datasets/coco_val.yaml: path=/app/datasets/coco, train=val=val2017.txt, names aus Ultralytics coco.yaml
+    mkdir -p datasets/coco/images datasets/coco/labels
+    curl -fLO https://github.com/ultralytics/assets/releases/download/v0.0.0/coco2017labels.zip && python3 -m zipfile -e coco2017labels.zip datasets/coco
+    curl -fLO http://images.cocodataset.org/zips/val2017.zip && python3 -m zipfile -e val2017.zip datasets/coco/images
+    find datasets/coco/images/val2017 -name "*.jpg" | sed "s|datasets/coco/||" | sort > datasets/coco/val2017.txt
+    # datasets/coco_val.yaml wie für die Läufe oben erstellt:
+    #   path: /app/datasets/coco
+    #   train: val2017.txt
+    #   val: val2017.txt
+    #   names: vollständige COCO-Klassenliste (80 Klassen) aus Ultralytics' coco.yaml, Indizes unverändert
 INT8 kalibrieren auf coco128 (train2017-Bilder, keine Überschneidung mit val2017):
     yolo export model=models/yolo11n.pt format=engine imgsz=640 device=0 workspace=2 int8=True data=coco128.yaml
     mv models/yolo11n.engine models/engines/yolo11n_int8_640.engine
@@ -48,9 +53,10 @@ Fußball-Modell findet den Ball auf dem Ziel-Clip kaum (0.2 % der Frames, COCO: 
       --weights models/engines/football_fp16_640.engine --out raw/e2e_football_fp16_hybrid.json
 Erwartet: ball_frame_ratio deutlich höher im Hybrid, detect_ms/frame um den zweiten Engine-Durchlauf schlechter. Beide JSONs nach `raw/` auf dem PC übernehmen.
 
-## 4. Fine-Tuning (geplant)
+## 4. Fine-Tuning (done 2026-12-14, siehe results/RESULTS.md)
     python3 bench/train.py --data datasets/football/data.yaml --model models/yolo11n.pt --epochs 60 --name fb_n
-    cp runs/train/fb_n/weights/best.pt models/football.pt
+    cp runs/detect/runs/train/fb_n/weights/best.pt models/football.pt
+    # Hinweis: Ultralytics legt den Run unter runs/detect/runs/train/<name>/ an (project-Pfad nestet).
 
 ## Leistung/Temperatur mitschreiben
     tegrastats --interval 500 --logfile raw/tegra.log &   # … Messung …   kill %1

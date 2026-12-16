@@ -1,0 +1,105 @@
+{
+  "data": "datasets/football/data.yaml",
+  "rows": [
+    {
+      "weights": "models/football.pt",
+      "tag": "pytorch",
+      "imgsz": 640,
+      "map50": 0.7853442548538327,
+      "map50_95": 0.4834359523234569,
+      "precision": 0.8671178815387262,
+      "recall": 0.7410215478551558,
+      "per_class_map50_95": {
+        "ball": 0.12452731092436975,
+        "goalkeeper": 0.5754678637550659,
+        "player": 0.6886840249095961,
+        "referee": 0.5450646097047956
+      },
+      "inference_ms": 33.63,
+      "val_s": 6.5,
+      "d_map50_pp": 0.0,
+      "d_map50_95_pp": 0.0,
+      "d_per_class_pp": {
+        "ball": 0.0,
+        "goalkeeper": 0.0,
+        "player": 0.0,
+        "referee": 0.0
+      }
+    },
+    {
+      "weights": "models/engines/football_fp32_640.engine",
+      "tag": "trt_fp32",
+      "imgsz": 640,
+      "map50": 0.7773398832362726,
+      "map50_95": 0.4783779684410721,
+      "precision": 0.8227188423695542,
+      "recall": 0.7494165530045072,
+      "per_class_map50_95": {
+        "ball": 0.1186583944532457,
+        "goalkeeper": 0.5660067239432272,
+        "player": 0.6897722144533502,
+        "referee": 0.5390745409144655
+      },
+      "inference_ms": 14.23,
+      "val_s": 2.5,
+      "d_map50_pp": -0.8,
+      "d_map50_95_pp": -0.51,
+      "d_per_class_pp": {
+        "ball": -0.59,
+        "goalkeeper": -0.95,
+        "player": 0.11,
+        "referee": -0.6
+      }
+    },
+    {
+      "weights": "models/engines/football_fp16_640.engine",
+      "tag": "trt_fp16",
+      "imgsz": 640,
+      "map50": 0.776970057710134,
+      "map50_95": 0.47872825066864966,
+      "precision": 0.8230525050440181,
+      "recall": 0.7499561610313331,
+      "per_class_map50_95": {
+        "ball": 0.11840801737933922,
+        "goalkeeper": 0.5660185944633852,
+        "player": 0.6896070726199056,
+        "referee": 0.5408793182119681
+      },
+      "inference_ms": 11.06,
+      "val_s": 2.2,
+      "d_map50_pp": -0.84,
+      "d_map50_95_pp": -0.47,
+      "d_per_class_pp": {
+        "ball": -0.61,
+        "goalkeeper": -0.94,
+        "player": 0.09,
+        "referee": -0.42
+      }
+    },
+    {
+      "weights": "models/engines/football_int8_640.engine",
+      "tag": "trt_int8",
+      "imgsz": 640,
+      "map50": 0.7805905282032226,
+      "map50_95": 0.4660626315631099,
+      "precision": 0.8414775113441447,
+      "recall": 0.7395704606736623,
+      "per_class_map50_95": {
+        "ball": 0.11808431970076705,
+        "goalkeeper": 0.549599576106113,
+        "player": 0.6682637386206346,
+        "referee": 0.528302891824925
+      },
+      "inference_ms": 8.71,
+      "val_s": 2.2,
+      "d_map50_pp": -0.48,
+      "d_map50_95_pp": -1.74,
+      "d_per_class_pp": {
+        "ball": -0.64,
+        "goalkeeper": -2.59,
+        "player": -2.04,
+        "referee": -1.68
+      }
+    }
+  ]
+}

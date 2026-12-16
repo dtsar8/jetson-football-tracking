@@ -1,0 +1,28 @@
+{
+  "model": "football.pt + ball: yolo11n.pt",
+  "imgsz": 640,
+  "encoder": "pipe",
+  "frames": 575,
+  "total_s": 120.36,
+  "fps_e2e": 4.78,
+  "detect_ms_per_frame": 187.14,
+  "detect_share": 0.894,
+  "ball_frame_ratio": 0.283,
+  "stage_ms_per_frame": {
+    "decode": 5.1,
+    "detect": 187.18,
+    "track": 8.62,
+    "draw": 0.24,
+    "encode": 7.29,
+    "post_transcode": 0.89
+  },
+  "stage_share": {
+    "decode": 0.024,
+    "detect": 0.894,
+    "track": 0.041,
+    "draw": 0.001,
+    "encode": 0.035,
+    "post_transcode": 0.004
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}

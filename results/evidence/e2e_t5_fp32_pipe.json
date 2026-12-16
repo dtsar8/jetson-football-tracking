@@ -1,0 +1,28 @@
+{
+  "model": "yolo11n_fp32_640.engine",
+  "imgsz": 640,
+  "encoder": "pipe",
+  "frames": 1150,
+  "total_s": 49.36,
+  "fps_e2e": 23.3,
+  "detect_ms_per_frame": 31.89,
+  "detect_share": 0.743,
+  "ball_frame_ratio": 0.27,
+  "stage_ms_per_frame": {
+    "decode": 2.07,
+    "detect": 31.93,
+    "track": 3.15,
+    "draw": 1.27,
+    "encode": 4.34,
+    "post_transcode": 0.16
+  },
+  "stage_share": {
+    "decode": 0.048,
+    "detect": 0.744,
+    "track": 0.073,
+    "draw": 0.03,
+    "encode": 0.101,
+    "post_transcode": 0.004
+  },
+  "note": "detect enthält crop_stands; post_transcode = ffmpeg nach der Schleife; total_s enthält auch das abschließende Transcoding (ffmpeg)"
+}
