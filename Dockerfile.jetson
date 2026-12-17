@@ -6,7 +6,7 @@ RUN apt-get -o Acquire::Check-Date=false update \
 
 WORKDIR /app
 COPY requirements.txt .
-# Torch в базовом образе уже CUDA под Orin. pip не должен подменять его колёсами с PyPI.
+# Torch in the base image is already CUDA-built for Orin; pip must not replace it with PyPI wheels.
 RUN python3 -c "import torch,numpy; open('/tmp/keep.txt','w').write('torch==%s\nnumpy==%s\n' % (torch.__version__, numpy.__version__))" \
     && pip3 install --no-cache-dir -c /tmp/keep.txt -r requirements.txt
 

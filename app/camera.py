@@ -1,26 +1,27 @@
-"""Оценка сдвига камеры между кадрами (панорама, дрон).
+"""Estimate camera shift between frames (pan, drone).
 
-Без неё движение камеры попадает в пробег и скорость игроков.
-Берём точки фона вне рамок, ведём их оптическим потоком (Lucas–Kanade)
-и считаем медианный сдвиг. Накопленный сдвиг вычитается из координат ног,
-так путь считается в координатах поля, а не кадра. Зум не учитывается.
+Without this, camera motion leaks into player distance and speed.
+We take background points outside the boxes, track them with optical
+flow (Lucas-Kanade) and compute the median shift. The accumulated shift
+is subtracted from the foot coordinates, so distance is measured in
+field coordinates rather than frame coordinates. Zoom is not handled.
 """
 import cv2
 import numpy as np
 
-WORK_W = 320          # ширина уменьшенного кадра для потока
+WORK_W = 320          # width of the downscaled frame used for optical flow
 MAX_POINTS = 150
-MIN_POINTS = 12       # меньше точек – сдвиг не оцениваем (считаем 0)
+MIN_POINTS = 12       # below this many points, skip the shift estimate (assume 0)
 
 
 class CameraMotion:
     def __init__(self) -> None:
-        # Маленькие кадры (320px): мультитре­динг OpenCV даёт оверхед, ограничиваем до 2 потоков.
+        # Small frames (320px): OpenCV multithreading adds overhead here, cap at 2 threads.
         cv2.setNumThreads(2)
         self.prev_gray = None
         self.prev_pts = None
         self.scale = 1.0
-        self.offset = (0.0, 0.0)   # накопленный сдвиг изображения, px исходного кадра
+        self.offset = (0.0, 0.0)   # accumulated image shift, px of the source frame
         self.last_shift = (0.0, 0.0)
 
     def _mask(self, shape, boxes) -> np.ndarray:
@@ -32,7 +33,7 @@ class CameraMotion:
         return mask
 
     def update(self, frame, boxes) -> tuple[float, float]:
-        """Возвращает накопленный сдвиг изображения (dx, dy) после этого кадра."""
+        """Returns the accumulated image shift (dx, dy) after this frame."""
         h, w = frame.shape[:2]
         self.scale = WORK_W / float(w)
         gray = cv2.cvtColor(cv2.resize(frame, (WORK_W, max(1, int(h * self.scale)))), cv2.COLOR_BGR2GRAY)

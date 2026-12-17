@@ -62,7 +62,7 @@ class BestBallFromTest(unittest.TestCase):
         xyxy = np.array([[0, 0, 10, 10], [20, 20, 30, 30], [40, 40, 50, 50]], dtype=float)
         best = best_ball_from(xyxy, np.array([0.3, 0.9, 0.5]), np.array([0, 2, 0]), FOOTBALL_NAMES)
         self.assertIsNotNone(best)
-        self.assertEqual(best[0], 0.5)  # оба мяча (idx 0 и 2): побеждает уверенность выше
+        self.assertEqual(best[0], 0.5)  # both are balls (idx 0 and 2): higher confidence wins
         self.assertEqual(best[2], "мяч")
 
     def test_no_ball_returns_none(self):
@@ -80,7 +80,7 @@ class HybridBallFallbackTest(unittest.TestCase):
         det = make_detector(main, coco).detect(object())
         labels = list(map(str, det.data["label"]))
         self.assertEqual(labels.count("мяч"), 1)
-        self.assertEqual(len(det), 2)  # COCO-person дубликат игнорируется, мяч добавлен
+        self.assertEqual(len(det), 2)  # COCO-person duplicate is ignored, ball is added
         ball_box = det.xyxy[labels.index("мяч")]
         self.assertEqual(list(ball_box), [100.0, 100.0, 120.0, 115.0])
         self.assertEqual(coco.calls, 1)

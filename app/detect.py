@@ -9,24 +9,25 @@ _MODELS: dict[str, object] = {}
 
 
 def resolve_weights(models_dir=None) -> tuple[str, str]:
-    """Порядок: TensorRT-движок (только на той плате, где собран) -> свои веса -> COCO."""
+    """Order: TensorRT engine (only on the board it was built on) -> own weights -> COCO."""
     folder = MODELS_DIR if models_dir is None else models_dir
     for name in ("football.engine", "football.pt"):
         custom = folder / name
         if custom.is_file():
             return str(custom), custom.name
-    coco = folder / "yolo11n.pt"  # офлайн-плата: веса кладём заранее в models/
+    coco = folder / "yolo11n.pt"  # offline board: weights are pre-placed in models/
     weights = str(coco) if coco.is_file() else "yolo11n.pt"
     return weights, "yolo11n.pt (COCO: person и sports ball)"
 
 
 def resolve_ball_fallback(models_dir=None, main_weights: str | None = None, imgsz: int = 640):
-    """Запасная модель только для мяча (вариант A, 2026-12-14).
+    """Fallback model for the ball only (variant A, 2026-12-14).
 
-    Если основная модель — COCO (yolo11n), она и так детектирует sports ball:
-    вторая модель не нужна. Для football-модели мяч на aerial-клипах почти не
-    находится (см. results/RESULTS.md), поэтому добавляем COCO как fallback.
-    Порядок: движок COCO под текущий imgsz -> локальный yolo11n.pt (любой imgsz).
+    If the main model is COCO (yolo11n), it already detects sports ball,
+    so a second model isn't needed. For the football model, the ball is
+    barely found on aerial clips (see results/RESULTS.md), so COCO is
+    added as a fallback. Order: COCO engine for the current imgsz ->
+    local yolo11n.pt (any imgsz).
     """
     folder = MODELS_DIR if models_dir is None else models_dir
     main_name = Path(main_weights).name if main_weights else ""
@@ -42,7 +43,7 @@ def resolve_ball_fallback(models_dir=None, main_weights: str | None = None, imgs
 
 
 def best_ball_from(xyxy, conf, cls, names):
-    """Лучший (по confidence) мяч в массивах детектора; None, если мяча нет."""
+    """Best (by confidence) ball among the detector's arrays; None if there's no ball."""
     best = None
     for i, class_id in enumerate(cls):
         raw = names[int(class_id)] if isinstance(names, dict) else names[int(class_id)]
@@ -96,8 +97,8 @@ class YoloDetector:
         self.confidence = confidence
         self.imgsz = imgsz
         self.name = title
-        # Гибрид (вариант A): COCO-модель только как запасной детектор мяча.
-        # Ошибка загрузки запасной модели не должна ломать основную детекцию.
+        # Hybrid (variant A): the COCO model is only a fallback ball detector.
+        # A failure to load the fallback model must not break main detection.
         self.ball_model = None
         if ball_fallback:
             resolved = ball_weights or resolve_ball_fallback(main_weights=weights, imgsz=imgsz)
@@ -153,7 +154,7 @@ class YoloDetector:
             keep_role.append(role)
         best_ball = best_ball_from(xyxy, conf, cls, names)
         if best_ball is None and getattr(self, "ball_model", None) is not None:
-            # Основная модель мяч не нашла — только мяч берём у запасной (COCO).
+            # Main model found no ball — take only the ball from the fallback (COCO).
             fb_result = self.ball_model.predict(
                 frame,
                 conf=self.confidence,

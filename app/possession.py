@@ -3,11 +3,12 @@ from dataclasses import dataclass, field
 
 @dataclass
 class PossessionTracker:
-    """Кто сейчас ближе всех к мячу.
+    """Tracks whichever player is currently closest to the ball.
 
-    Смена владельца фиксируется только со второго кадра подряд,
-    иначе одиночный промах детектора рисует ложную передачу.
-    Если мяч пропал дольше reset_gap_s, цепочка передачи обрывается.
+    A possession change is only confirmed on the second consecutive
+    frame; otherwise a single missed detection would draw a false pass.
+    If the ball is missing for longer than reset_gap_s, the pass chain
+    is reset.
     """
 
     confirm_frames: int = 2

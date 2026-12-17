@@ -12,7 +12,6 @@ __pycache__/
 data/
 models/*.pt
 models/*.onnx
-отчет/
 *.mp4
 *.avi
 

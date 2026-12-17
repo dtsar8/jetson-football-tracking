@@ -1,7 +1,7 @@
-"""Имена классов детектора -> роли учёта.
+"""Detector class names -> accounting roles.
 
-Вратаря считаем игроком: в исходной статье из-за редкого класса
-его трек вели вместе с полевыми.
+We consider the goalkeeper as a player: in the original article due to the rare class
+its track was taken together with field players.
 """
 
 BALL_NAMES = {"sports ball", "ball", "football", "soccer ball"}

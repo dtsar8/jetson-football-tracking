@@ -1,6 +1,6 @@
-"""Короткий ролик, где положение игроков известно заранее.
+"""A short clip where player positions are known in advance.
 
-Нужен, чтобы проверить трекинг и таблицу без скачивания весов.
+Needed to check tracking and table without downloading weights.
 """
 
 import cv2
@@ -18,8 +18,8 @@ def scene(frame_idx: int) -> list[dict]:
     progress = min(t, duration) / duration
     ax = 80 + (620 * progress)
     bx = 860 - (620 * progress)
-    # Игроки идут на разных «горизонталях», чтобы рамки не слиплись при встрече.
-    # До середины мяч у синего, затем у красного.
+    # Players play on different ‘horizons’ so frames don’t merge when they meet.
+    # Before the middle, the ball is with the blue team, then with the red.
     if frame_idx < DEMO_FRAMES // 2:
         ball = (ax + 30, 312, ax + 46, 328)
     else:
@@ -66,7 +66,7 @@ def write_demo_video(path) -> None:
         (DEMO_W, DEMO_H),
     )
     if not writer.isOpened():
-        raise RuntimeError("Не удалось создать пример видео")
+        raise RuntimeError("Failed to create the demo video")
     for i in range(DEMO_FRAMES):
         frame = np.zeros((DEMO_H, DEMO_W, 3), dtype=np.uint8)
         frame[:] = (40, 110, 45)
@@ -80,7 +80,7 @@ def write_demo_video(path) -> None:
 
 
 class ScriptDetector:
-    """Детектор с известным сценарием. Класс и рамка совпадают с роликом."""
+    """Detector with known scenario. Class and frame match the clip."""
 
     name = "пример без нейросети"
 
