@@ -108,6 +108,12 @@ def set_lang(code: str, next: str = "/"):
     return response
 
 
+@app.get("/jobs")
+async def jobs_get_redirect():
+    # Browser reload after a form POST lands here; send it home instead of 405.
+    return RedirectResponse(url="/", status_code=303)
+
+
 @app.post("/jobs")
 async def create_upload(
     request: Request,
