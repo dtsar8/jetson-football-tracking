@@ -1,0 +1,28 @@
+{
+  "model": "football.pt + ball: yolo11n.pt",
+  "conf": 0.25,
+  "imgsz": 640,
+  "stride": 10,
+  "frames_sampled": 115,
+  "ball_detections": 36,
+  "ball_frame_ratio_sampled": 0.313,
+  "protocol": "hybrid PyTorch (football.pt + COCO yolo11n fallback), conf 0.25, imgsz 640, sampled every 10th frame of data/clip.mp4 (115/1150), visual audit of expanded crops + annotated full frames",
+  "true_positives": 32,
+  "false_positives": 4,
+  "precision": 0.8889,
+  "fp_detection_rate": 0.1111,
+  "fp_frame_ratio": 0.0348,
+  "fp_frame_indices": [
+    30,
+    740,
+    960,
+    970
+  ],
+  "fp_confidences": {
+    "30": 0.266,
+    "740": 0.369,
+    "960": 0.723,
+    "970": 0.356
+  },
+  "note": "FP = detected box does not contain the ball (in f960/f970 the real ball is airborne near the goal while the box sits on the pitch line). No ground-truth boxes exist for this clip; audit is single-reviewer visual."
+}
