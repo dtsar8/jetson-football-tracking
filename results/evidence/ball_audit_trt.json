@@ -1,0 +1,26 @@
+{
+  "model": "football_n2_fp16_640.engine + ball: yolo11n_fp16_640.engine",
+  "conf": 0.25,
+  "imgsz": 640,
+  "stride": 10,
+  "frames_sampled": 115,
+  "ball_detections": 34,
+  "ball_frame_ratio_sampled": 0.2957,
+  "protocol": "hybrid TRT FP16 on device (football_n2_fp16_640.engine + ball: yolo11n_fp16_640.engine), conf 0.25, imgsz 640, sampled every 10th frame of data/clip.mp4 (115/1150), visual audit of expanded crops + annotated full frames",
+  "true_positives": 31,
+  "false_positives": 3,
+  "precision": 0.9118,
+  "fp_detection_rate": 0.0882,
+  "fp_frame_ratio": 0.0261,
+  "fp_frame_indices": [
+    740,
+    960,
+    970
+  ],
+  "fp_confidences": {
+    "740": 0.428,
+    "960": 0.723,
+    "970": 0.368
+  },
+  "note": "On-device TRT audit 2026-12-21; compare PC PyTorch hybrid audit 2026-12-20: 36 detections, 32 TP / 4 FP, precision 88.9%. Single-reviewer visual audit, no ground-truth boxes."
+}
