@@ -44,6 +44,12 @@ Notes for Jetson:
 
 (In the Jetson container all dependencies are preinstalled; on a PC use the vendored deps if present: `PYTHONPATH=.vendor:$PWD python3 -m unittest discover -s tests`.)
 
+## Achieved results
+- TensorRT FP16 on Jetson: 26.6 fps end-to-end (1.31x PyTorch), accuracy delta -0.47 pp mAP50-95 on the football validation set.
+- Hybrid ball fallback in MAXN mode: 34.7 fps at 11.11 W mean = 3.12 fps/W (15 W clean run: 2.45 fps/W).
+- Ball detection audit (sampled every 10th frame, visual labelling): PC precision 88.9 % (32 TP / 4 FP), on-device TRT precision 91.2 % (31 TP / 3 FP).
+- Fine-tuned fb_n2 test split: mAP50-95 0.520 (run 1: 0.472); the hybrid fallback remains required on the protocol clip.
+
 ## Roadmap
 - [x] Fine-tune on football dataset v20 (ball/goalkeeper/player/referee; mAP50 0.775 on valid) – ball recall weak (R 0.32 valid, 0.2 % of clip frames); hybrid COCO ball fallback added and measured on device (ball 27.1 % at 16.0 fps, 15 W; isolated fb_n2 ball 0.6 % on this clip – domain gap, see RESULTS.md)
 - [x] mAP PyTorch vs FP32 vs FP16 vs INT8 on COCO val2017 (FP16 −0.08 pp, INT8 −1.2 pp) and football valid (FP16 +0.14 pp, INT8 −1.18 pp) – see [results/RESULTS.md](results/RESULTS.md)
