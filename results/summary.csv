@@ -20,3 +20,4 @@ football valid,football_n2_fp16_640.engine,trt_fp16,FP16,0.777,0.4787,0.1184,11.
 football clip (1150 fr),football_n2_fp16_640.engine,trt_fp16,FP16,,,,,,26.78,19.71,0.006,15,640,,raw/e2e_football_n2_fp16_only.json
 football clip (1150 fr),football_fp16_640.engine(fb_n2) + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid,FP16,,,,,,16.74,41.07,0.272,15,640,,raw/e2e_football2_fp16.json
 football clip (1150 fr),football_n2_fp16_640.engine + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid,FP16,,,,,,16.32,42.61,0.273,15,640,6.67,raw/e2e_football_n2_fp16_hybrid_15w_2026-12-16.json
+football clip (1150 fr),football_fp16_640.engine (fb_n2 weights) + ball:yolo11n_fp16_640.engine,trt_fp16_hybrid_maxn_2026-12-22,FP16,,,,,,34.7,18.46,0.272,MAXN_SUPER,640,11.11,raw/e2e_football_fp16_hybrid_maxn.json
